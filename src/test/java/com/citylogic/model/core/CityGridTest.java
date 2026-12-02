@@ -1,11 +1,13 @@
 package com.citylogic.model.core;
+
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class CityGridTest {
 
-    @Test 
-    //Verifica che le AC1 siano verificate
+    @Test
+    //Testa la dim della griglia
     void defaultGridHas20x20Dimensions() {
         CityGrid grid = new CityGrid();
 
@@ -14,7 +16,6 @@ class CityGridTest {
     }
 
     @Test
-    //verifica le AC2
     void allCellsInNewGridAreAddressableAndEmpty() {
         CityGrid grid = new CityGrid();
 
@@ -36,7 +37,6 @@ class CityGridTest {
     }
 
     @Test
-    //Controlla che le funzioni in interi si comportino coe quelle in Position
     void getCellByPositionMatchesCoordinateLookup() {
         CityGrid grid = new CityGrid();
         Position corner = new Position(19, 19);
@@ -46,7 +46,7 @@ class CityGridTest {
     }
 
     @Test
-    //testa input invalidi per vedere come si comporta CityGrid
+    //testa come la griglia si comporta a input impossibili
     void outOfBoundsAndNullCoordinatesAreRejected() {
         CityGrid grid = new CityGrid();
 
@@ -64,7 +64,7 @@ class CityGridTest {
     }
 
     @Test
-    //tetsa input invaldii per vedere se è possibile creare griglie impossibili
+    //testa griglie impossibili
     void nonPositiveDimensionsAreRejected() {
         assertThrows(IllegalArgumentException.class, () -> new CityGrid(0, 20));
         assertThrows(IllegalArgumentException.class, () -> new CityGrid(20, 0));
