@@ -4,6 +4,8 @@ public enum MetricType {
     POPULATION,
     HAPPINESS,
     POLLUTION,
-    ENERGY,     //NOT IN USE
-    INCOME
+    ENERGY,       // legacy / NOT IN USE
+    INCOME,
+    POWER_SUPPLY,
+    POWER_DEMAND
 }
