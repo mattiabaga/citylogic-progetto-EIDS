@@ -191,4 +191,18 @@ class CityTest {
         assertEquals(CityState.DEFAULT_POWER_SUPPLY, state.getPowerSupply(), 0.0001);
         assertEquals(CityState.DEFAULT_POWER_DEMAND, state.getPowerDemand(), 0.0001);
     }
+
+    @Test
+    void constructBuildingOnOccupiedCellRejectsAndPreservesBudget() {
+        City city = createCityWithBudget(500);
+        Building house1 = new com.citylogic.model.core.buildings.House("H1", 100, 1.0, 0.0, 20);
+        Building house2 = new com.citylogic.model.core.buildings.House("H2", 100, 1.0, 0.0, 20);
+
+        city.constructBuilding(house1, 3, 3);
+        assertEquals(400, city.getBudget(), 0.0001);
+
+        assertThrows(IllegalStateException.class, () -> city.constructBuilding(house2, 3, 3));
+        assertEquals(400, city.getBudget(), 0.0001);
+        assertSame(house1, city.getCityGrid().getCell(3, 3).getBuilding());
+    }
 }

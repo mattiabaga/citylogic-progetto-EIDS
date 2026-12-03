@@ -70,4 +70,19 @@ class CityGridTest {
         assertThrows(IllegalArgumentException.class, () -> new CityGrid(20, 0));
         assertThrows(IllegalArgumentException.class, () -> new CityGrid(-4, 10));
     }
+    @Test
+    void canBuildAndPlaceBuildingSucceedOnlyOnEmptyValidCells() {
+        CityGrid grid = new CityGrid();
+        Building house1 = new com.citylogic.model.core.buildings.House("H1", 100, 1.0, 0.0, 20);
+        Building house2 = new com.citylogic.model.core.buildings.House("H2", 100, 1.0, 0.0, 20);
+
+        assertTrue(grid.canBuild(house1, 5, 5));
+        grid.placeBuilding(house1, 5, 5);
+
+        assertFalse(grid.getCell(5, 5).isEmpty());
+        assertFalse(grid.canBuild(house2, 5, 5));
+        assertThrows(IllegalStateException.class, () -> grid.placeBuilding(house2, 5, 5));
+        assertFalse(grid.canBuild(house2, -1, 0));
+        assertFalse(grid.canBuild(null, 0, 0));
+    }
 }

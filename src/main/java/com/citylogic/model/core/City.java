@@ -136,19 +136,22 @@ public class City {
         if (building == null) {
             throw new IllegalArgumentException("Building cannot be null");
         }
-    //controllo sul costo 
+
+        if (!grid.isInside(x, y)) {
+            throw new IllegalArgumentException(
+                    "Coordinate (" + x + ", " + y + ") fuori dalla griglia");
+        }
+
+        if (!grid.canBuild(building, x, y)) {
+            throw new IllegalStateException(
+                    "La cella (" + x + ", " + y + ") è già occupata");
+        }
+
         double cost = building.getCost();
         if (budget < cost) {
             throw new IllegalStateException(
                     "Fondi insufficienti: richiesti " + (int) cost
                     + " crediti, disponibili " + (int) budget + " crediti");
-        }
-    
-        Cell target = grid.getCell(x, y);
-        //Controllo se la cella è già occupata
-        if (target.isOccupied()) {
-            throw new IllegalStateException(
-                    "La cella (" + x + ", " + y + ") è già occupata");
         }
 
         spend(cost);

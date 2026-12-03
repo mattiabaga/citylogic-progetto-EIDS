@@ -77,11 +77,22 @@ public class CityGrid {
     // --- Metodi lasciati per le storie successive (SCRUM-104 / SCRUM-150) ---
 
     public boolean canBuild(Building b, int x, int y) {
-        return false;
+        if (b == null || !isInside(x, y)) {
+            return false;
+        }
+        return getCell(x, y).isEmpty();
     }
 
     public void placeBuilding(Building b, int x, int y) {
-        // TODO (SCRUM-104)
+        if (b == null) {
+            throw new IllegalArgumentException("Building cannot be null");
+        }
+        Cell cell = getCell(x, y);
+        if (cell.isOccupied()) {
+            throw new IllegalStateException(
+                    "La cella (" + x + ", " + y + ") è già occupata");
+        }
+        cell.setBuilding(b);
     }
 
     public boolean canRemoveBuild(Building b, int x, int y) {
