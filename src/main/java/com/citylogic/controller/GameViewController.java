@@ -5,6 +5,11 @@ import com.citylogic.model.core.Building;
 import com.citylogic.model.core.City;
 import com.citylogic.model.core.CityGrid;
 import com.citylogic.model.core.buildings.House;
+import com.citylogic.model.core.buildings.FactoryBuilding;
+import com.citylogic.model.core.buildings.Park;
+import com.citylogic.model.core.buildings.PowerPlant;
+import com.citylogic.model.core.buildings.Road;
+import com.citylogic.model.core.buildings.Shop;
 import com.citylogic.model.infrastructure.BuildingType;
 import com.citylogic.model.observer.Observer;
 
@@ -149,6 +154,10 @@ public class GameViewController implements Observer {
      * Aggiorna la rappresentazione grafica della griglia in base allo stato
      * corrente della città, evidenziando le case in base alla loro copertura energetica.
      */
+    /**
+     * Aggiorna la rappresentazione grafica della griglia leggendo esclusivamente
+     * lo stato corrente delle celle dal Model (CityGrid).
+     */
     private void refreshGrid(City city) {
         CityGrid modelGrid = city.getCityGrid();
 
@@ -160,7 +169,12 @@ public class GameViewController implements Observer {
                 visualCell.getStyleClass().removeAll(
                         "house",
                         "house-powered",
-                        "house-unpowered"
+                        "house-unpowered",
+                        "factory",
+                        "shop",
+                        "power-plant",
+                        "park",
+                        "road"
                 );
 
                 if (x >= modelGrid.getWidth()
@@ -169,17 +183,33 @@ public class GameViewController implements Observer {
                 }
 
                 Building building = modelGrid.getCell(x, y).getBuilding();
-
-                if (building instanceof House house) {
-                    visualCell.getStyleClass().add("house");
-
-                    visualCell.getStyleClass().add(
-                            house.hasEnergy()
-                                    ? "house-powered"
-                                    : "house-unpowered"
-                    );
-                }
+                applyBuildingStyle(visualCell, building);
             }
+        }
+    }
+
+    private void applyBuildingStyle(Pane visualCell, Building building) {
+        if (building == null) {
+            return;
+        }
+
+        if (building instanceof House house) {
+            visualCell.getStyleClass().add("house");
+            visualCell.getStyleClass().add(
+                    house.hasEnergy()
+                            ? "house-powered"
+                            : "house-unpowered"
+            );
+        } else if (building instanceof FactoryBuilding) {
+            visualCell.getStyleClass().add("factory");
+        } else if (building instanceof Shop) {
+            visualCell.getStyleClass().add("shop");
+        } else if (building instanceof PowerPlant) {
+            visualCell.getStyleClass().add("power-plant");
+        } else if (building instanceof Park) {
+            visualCell.getStyleClass().add("park");
+        } else if (building instanceof Road) {
+            visualCell.getStyleClass().add("road");
         }
     }
 

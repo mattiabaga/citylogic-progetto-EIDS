@@ -281,3 +281,22 @@
     -fx-border-width: 2;
     -fx-background-color: rgba(231, 76, 60, 0.35);
 }
+.factory {
+    -fx-background-color: #8e44ad;
+}
+
+.shop {
+    -fx-background-color: #2980b9;
+}
+
+.power-plant {
+    -fx-background-color: #f39c12;
+}
+
+.park {
+    -fx-background-color: #27ae60;
+}
+
+.road {
+    -fx-background-color: #5d6d7e;
+}
