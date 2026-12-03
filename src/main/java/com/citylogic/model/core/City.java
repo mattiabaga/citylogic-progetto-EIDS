@@ -132,6 +132,29 @@ public class City {
         notifyObservers();
     }
 
+    public void constructBuilding(Building building, int x, int y) {
+        if (building == null) {
+            throw new IllegalArgumentException("Building cannot be null");
+        }
+    //controllo sul costo 
+        double cost = building.getCost();
+        if (budget < cost) {
+            throw new IllegalStateException(
+                    "Fondi insufficienti: richiesti " + (int) cost
+                    + " crediti, disponibili " + (int) budget + " crediti");
+        }
+    
+        Cell target = grid.getCell(x, y);
+        //Controllo se la cella è già occupata
+        if (target.isOccupied()) {
+            throw new IllegalStateException(
+                    "La cella (" + x + ", " + y + ") è già occupata");
+        }
+
+        spend(cost);
+        placeBuilding(building, x, y);
+    }
+
     public Building removeBuilding(int x, int y) {
         Cell cell = grid.getCell(x, y);
         Building building = cell.getBuilding();

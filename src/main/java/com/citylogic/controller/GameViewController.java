@@ -99,6 +99,8 @@ public class GameViewController implements Observer {
 
     /** Casella evidenziata dall'ultimo clic (null se nessuna). */
     private Pane selectedCell;
+    /** Casella evidenziata per un errore di costruzione (null se nessuna). */
+    private Pane errorCell;
 
     /** Ultima posizione del mouse durante lo spostamento della mappa. */
     private double panLastX;
@@ -377,29 +379,53 @@ public class GameViewController implements Observer {
 
     /** Gestisce il clic su una casella: la evidenzia e delega la costruzione al GameController. */
     private void onCellClicked(int x, int y) {
-        if (selectedCell != null) {
-            selectedCell.getStyleClass().remove("selected");
-        }
-        selectedCell = cells[x][y];
-        selectedCell.getStyleClass().add("selected");
+     clearErrorFeedback();
 
-        BuildingType selectedType = getSelectedBuildingType();
-        if (selectedType == null) {
-            return;
-        }
+     if (selectedCell != null) {
+         selectedCell.getStyleClass().remove("selected");
+     }
+     selectedCell = cells[x][y];
+     selectedCell.getStyleClass().add("selected");
 
-        if (gameController == null) {
-            buildHint.setText("Partita non inizializzata.");
-            return;
-        }
+     BuildingType selectedType = getSelectedBuildingType();
+     if (selectedType == null) {
+         return;
+     }
 
-        try {
-            gameController.buildBuilding(selectedType, x, y);
-            buildHint.setText(getDisplayName(selectedType) + " → casella (" + x + ", " + y + ")");
-        } catch (RuntimeException e) {
-            buildHint.setText("Costruzione non consentita: " + e.getMessage());
-        }
-    }
+     if (gameController == null) {
+         showBuildError("Partita non inizializzata.", cells[x][y]);
+         return;
+     }
+
+     try {
+         gameController.buildBuilding(selectedType, x, y);
+         buildHint.setText(getDisplayName(selectedType) + " → casella (" + x + ", " + y + ")");
+     } catch (RuntimeException e) {
+         showBuildError(e.getMessage(), cells[x][y]);
+     }
+ }
+
+ private void showBuildError(String message, Pane cell) {
+     if (!buildHint.getStyleClass().contains("hint-error")) {
+         buildHint.getStyleClass().add("hint-error");
+     }
+     buildHint.setText(message);
+
+     if (cell != null) {
+         errorCell = cell;
+         if (!errorCell.getStyleClass().contains("cell-error")) {
+             errorCell.getStyleClass().add("cell-error");
+         }
+     }
+ }
+
+ private void clearErrorFeedback() {
+     buildHint.getStyleClass().remove("hint-error");
+     if (errorCell != null) {
+         errorCell.getStyleClass().remove("cell-error");
+         errorCell = null;
+     }
+ }
 
     // =====================================================================
     // Menù di costruzione e grafici
@@ -418,6 +444,7 @@ public class GameViewController implements Observer {
         }
 
         buildingGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+            clearErrorFeedback();
             BuildingType type = getSelectedBuildingType();
             if (type != null) {
                 buildHint.setText("Selezionato: " + getDisplayName(type) + ". Clicca una casella.");
@@ -449,6 +476,7 @@ public class GameViewController implements Observer {
 
     /** Annulla la selezione attiva nel menu di costruzione. */
     public void clearBuildingSelection() {
+        clearErrorFeedback();
         buildingGroup.selectToggle(null);
     }
 

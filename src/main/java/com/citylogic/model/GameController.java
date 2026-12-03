@@ -22,7 +22,12 @@ public class GameController {
     }
 
     public void buildBuilding(BuildingType type, int x, int y) {
-        // TODO
+        if (type == null) {
+            throw new IllegalArgumentException("BuildingType cannot be null");
+        }
+
+        Building building = buildingFactory.create(type);
+        city.constructBuilding(building, x, y);
     }
 
     public void setPolicy(PolicyStrategy p) {
