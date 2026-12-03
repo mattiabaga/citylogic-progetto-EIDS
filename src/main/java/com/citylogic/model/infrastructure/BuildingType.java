@@ -5,5 +5,6 @@ public enum BuildingType {
     FACTORY,
     PARK,
     POWER_PLANT,
-    SHOP
+    SHOP,
+    ROAD
 }
