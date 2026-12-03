@@ -67,15 +67,15 @@ class GameViewControllerGridRenderingTest {
             gameController.buildBuilding(BuildingType.SHOP, 1, 1);
             assertTrue(visualCells[1][1].getStyleClass().contains("shop"));
 
-            gameController.buildBuilding(BuildingType.PARK, 2, 0);
-            assertTrue(visualCells[2][0].getStyleClass().contains("park"));
+            gameController.buildBuilding(BuildingType.PARK, 2, 1);
+            assertTrue(visualCells[2][1].getStyleClass().contains("park"));
 
-            gameController.buildBuilding(BuildingType.ROAD, 2, 1);
-            assertTrue(visualCells[2][1].getStyleClass().contains("road"));
+            gameController.buildBuilding(BuildingType.ROAD, 2, 0);
+            assertTrue(visualCells[2][0].getStyleClass().contains("road"));
 
-            city.getCityGrid().getCell(2, 1).clearBuilding();
+            city.getCityGrid().getCell(2, 0).clearBuilding();
             city.applyTickResults(0, 0, 0, 0, 0);
-            assertFalse(visualCells[2][1].getStyleClass().contains("road"));
+            assertFalse(visualCells[2][0].getStyleClass().contains("road"));
 
             return null;
         });

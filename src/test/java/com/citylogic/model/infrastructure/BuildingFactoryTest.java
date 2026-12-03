@@ -60,9 +60,9 @@ class BuildingFactoryTest {
         city.getCityState().update(MetricType.HAPPINESS, 50);
         city.applyTickResults(0, 50, 0, 0, 200);
 
-        controller.buildBuilding(BuildingType.ROAD, 4, 4);
+        controller.buildBuilding(BuildingType.ROAD, 0, 4);
 
-        Building placed = city.getCityGrid().getCell(4, 4).getBuilding();
+        Building placed = city.getCityGrid().getCell(0, 4).getBuilding();
         assertInstanceOf(Road.class, placed);
         assertEquals(150, city.getBudget(), 0.0001);
 

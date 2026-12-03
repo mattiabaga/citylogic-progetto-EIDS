@@ -1,9 +1,15 @@
 package com.citylogic.model.core;
 
-import java.util.Collections;
+import com.citylogic.model.core.buildings.Road;
+import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Mappa logica bidimensionale della città.
+ * Principi GRASP:
+ * - Creator: istanzia e inizializza tutte le Cell della griglia.
+ * - Information Expert: valida i confini, l'occupazione delle celle e la topologia stradale.
+ */
 public class CityGrid {
     public static final int DEFAULT_WIDTH = 20;
     public static final int DEFAULT_HEIGHT = 20;
@@ -20,7 +26,7 @@ public class CityGrid {
     }
 
     /**
-     * Crea una griglia di dimensioni personalizzate con celle inizialmente vuote.
+     * Crea una griglia di dimensioni personalizzate con tutte le celle inizialmente vuote.
      */
     public CityGrid(int width, int height) {
         if (width <= 0 || height <= 0) {
@@ -74,13 +80,14 @@ public class CityGrid {
         return height;
     }
 
-    // --- Metodi lasciati per le storie successive (SCRUM-104 / SCRUM-150) ---
-
     public boolean canBuild(Building b, int x, int y) {
-        if (b == null || !isInside(x, y)) {
+        if (b == null || !isInside(x, y) || getCell(x, y).isOccupied()) {
             return false;
         }
-        return getCell(x, y).isEmpty();
+        if (b instanceof Road) {
+            return canBuildRoad(x, y);
+        }
+        return true;
     }
 
     public void placeBuilding(Building b, int x, int y) {
@@ -89,21 +96,83 @@ public class CityGrid {
         }
         Cell cell = getCell(x, y);
         if (cell.isOccupied()) {
+            throw new IllegalStateException("Cell (" + x + ", " + y + ") is already occupied");
+        }
+        if (b instanceof Road && !canBuildRoad(x, y)) {
+            if (!hasAnyRoad()) {
+                throw new IllegalStateException(
+                        "La prima strada deve essere posizionata sul bordo esterno della griglia");
+            }
             throw new IllegalStateException(
-                    "La cella (" + x + ", " + y + ") è già occupata");
+                    "Ogni nuova strada deve essere adiacente a una strada esistente");
         }
         cell.setBuilding(b);
     }
 
-    public boolean canRemoveBuild(Building b, int x, int y) {
+    /** Verifica se è possibile posizionare una strada in (x, y) rispettando perimetro e connettività. */
+    public boolean canBuildRoad(int x, int y) {
+        if (!isInside(x, y) || getCell(x, y).isOccupied()) {
+            return false;
+        }
+        if (!hasAnyRoad()) {
+            return isBorder(x, y);
+        }
+        return hasAdjacentRoad(x, y);
+    }
+
+    /** Restituisce true se (x, y) appartiene al perimetro esterno della griglia. */
+    public boolean isBorder(int x, int y) {
+        return isInside(x, y)
+                && (x == 0 || x == width - 1 || y == 0 || y == height - 1);
+    }
+
+    /** Restituisce true se sulla griglia è già presente almeno una strada. */
+    public boolean hasAnyRoad() {
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                if (cells[x][y].getBuilding() instanceof Road) {
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
-    public void removeBuilding(Building b, int x, int y) {
-        // TODO (SCRUM-150)
+    /** Restituisce true se almeno una cella ortogonalmente adiacente contiene una Road. */
+    public boolean hasAdjacentRoad(int x, int y) {
+        for (Cell neighbor : getNeighbors(x, y)) {
+            if (neighbor.getBuilding() instanceof Road) {
+                return true;
+            }
+        }
+        return false;
     }
 
+    public boolean canRemoveBuild(Building b, int x, int y) {
+        return b != null && isInside(x, y) && getCell(x, y).getBuilding() == b;
+    }
+
+    public void removeBuilding(Building b, int x, int y) {
+        Cell cell = getCell(x, y);
+        if (b == null || cell.getBuilding() != b) {
+            throw new IllegalStateException("Building not found at (" + x + ", " + y + ")");
+        }
+        cell.clearBuilding();
+    }
+
+    /** Restituisce le celle ortogonalmente adiacenti (Nord, Sud, Est, Ovest) dentro i confini della griglia. */
     public List<Cell> getNeighbors(int x, int y) {
-        return Collections.emptyList();
+        getCell(x, y);
+
+        List<Cell> neighbors = new ArrayList<>(4);
+        int[][] deltas = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (int[] d : deltas) {
+            int nx = x + d[0];
+            int ny = y + d[1];
+            if (isInside(nx, ny)) {
+                neighbors.add(cells[nx][ny]);
+            }
+        }
+        return neighbors;
     }
 }

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 
 import com.citylogic.model.core.services.EnergyCoverageManager;
 import com.citylogic.model.observer.Observer;
+import com.citylogic.model.core.buildings.Road;
 
 public class City {
     private String name;
@@ -142,9 +143,24 @@ public class City {
                     "Coordinate (" + x + ", " + y + ") fuori dalla griglia");
         }
 
-        if (!grid.canBuild(building, x, y)) {
+        Cell target = grid.getCell(x, y);
+        if (target.isOccupied()) {
             throw new IllegalStateException(
                     "La cella (" + x + ", " + y + ") è già occupata");
+        }
+
+        if (building instanceof Road && !grid.canBuildRoad(x, y)) {
+            if (!grid.hasAnyRoad()) {
+                throw new IllegalStateException(
+                        "La prima strada deve essere posizionata sul bordo esterno della griglia");
+            }
+            throw new IllegalStateException(
+                    "Ogni nuova strada deve essere adiacente a una strada esistente");
+        }
+
+        if (!grid.canBuild(building, x, y)) {
+            throw new IllegalStateException(
+                    "Costruzione non consentita nella cella (" + x + ", " + y + ")");
         }
 
         double cost = building.getCost();
