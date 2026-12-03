@@ -67,6 +67,8 @@ public class GridAnalyzer {
                         PowerPlant powerPlant = (PowerPlant) building;
 
                         totalEnergyProduced += powerPlant.getEnergyProduced();
+                    }else if(building instanceof Road){
+                        // La strada contribuisce già tramite maintenance e pollutionProduced della superclasse
                     }else{  //nel caso in cui ci sia un Building non implementato in questa funzione
                         throw new IllegalStateException("Unsupported building type: " + building.getClass().getName());
                     }
