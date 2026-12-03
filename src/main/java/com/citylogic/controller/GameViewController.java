@@ -39,6 +39,7 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+
 import java.io.IOException;
 import java.util.Objects;
 
@@ -106,6 +107,7 @@ public class GameViewController implements Observer {
     private Pane selectedCell;
     /** Casella evidenziata per un errore di costruzione (null se nessuna). */
     private Pane errorCell;
+
 
     /** Ultima posizione del mouse durante lo spostamento della mappa. */
     private double panLastX;
@@ -190,6 +192,7 @@ public class GameViewController implements Observer {
 
     private void applyBuildingStyle(Pane visualCell, Building building) {
         if (building == null) {
+            visualCell.requestLayout();
             return;
         }
 
@@ -211,6 +214,8 @@ public class GameViewController implements Observer {
         } else if (building instanceof Road) {
             visualCell.getStyleClass().add("road");
         }
+
+        visualCell.requestLayout();
     }
 
     /** Chiamato automaticamente da JavaFX dopo aver caricato l'FXML. */
