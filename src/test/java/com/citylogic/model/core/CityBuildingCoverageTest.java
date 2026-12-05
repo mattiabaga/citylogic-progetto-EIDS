@@ -24,7 +24,7 @@ class CityBuildingCoverageTest {
         setField(city, "grid", grid);
 
         PowerPlant plant =
-                new PowerPlant("P1", 0, 0, 0, 0, 1);
+                new PowerPlant("P1", 0, 0, 0, 100, 1);
 
         city.placeBuilding(plant, 1, 2);
 
@@ -40,7 +40,7 @@ class CityBuildingCoverageTest {
 
         House house = new House("H1", 0, 0, 0, 30);
         PowerPlant plant =
-                new PowerPlant("P1", 0, 0, 0, 0, 1);
+                new PowerPlant("P1", 0, 0, 0, 100, 1);
 
         grid.seedBuilding(house, 2, 2);
         grid.seedBuilding(plant, 1, 2);

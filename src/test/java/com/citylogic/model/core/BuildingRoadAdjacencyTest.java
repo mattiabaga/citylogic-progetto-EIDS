@@ -50,27 +50,29 @@ class BuildingRoadAdjacencyTest {
     }
 
     @Test
-    void nonRoadBuildingsAreAcceptedOnAllFourOrthogonalSidesOfRoad() {
-        City city = createCityWithBudget(2000);
-        // Strada centrale in (1, 1) collegata dal bordo (0, 1)
-        city.constructBuilding(new Road("R1", 50, 0.5, 0.0), 0, 1);
-        city.constructBuilding(new Road("R2", 50, 0.5, 0.0), 1, 1);
+ void nonRoadBuildingsAreAcceptedOnAllFourOrthogonalSidesOfRoad() {
+     City city = createCityWithBudget(2500);
+     // Strade dal bordo (0, 1) verso (1, 1) e (0, 2) per collegare centrale ed edifici
+     city.constructBuilding(new Road("R1", 50, 0.5, 0.0), 0, 1);
+     city.constructBuilding(new Road("R2", 50, 0.5, 0.0), 1, 1);
+     city.constructBuilding(new Road("R3", 50, 0.5, 0.0), 0, 2);
+     city.constructBuilding(new PowerPlant("P1", 500, 10.0, 8.0, 100.0, 4), 0, 3);
 
-        // Nord (1, 0), Sud (1, 2), Est (2, 1) rispetto alla strada (1, 1), e Ovest (0, 0) rispetto a (0, 1)
-        House northHouse = new House("H1", 100, 2.0, 1.0, 50);
-        Park southPark = new Park("PK1", 80, 1.0, 0.5, 10.0);
-        Shop eastShop = new Shop("S1", 150, 2.5, 1.5, 40.0);
-        FactoryBuilding westFactory = new FactoryBuilding("F1", 200, 5.0, 4.0, 20, 100.0);
+     // Nord (1, 0), Sud (1, 2), Est (2, 1) rispetto a (1, 1), e Ovest (0, 0) rispetto a (0, 1)
+     House northHouse = new House("H1", 100, 2.0, 1.0, 50);
+     Park southPark = new Park("PK1", 80, 1.0, 0.5, 10.0);
+     Shop eastShop = new Shop("S1", 150, 2.5, 1.5, 40.0);
+     FactoryBuilding westFactory = new FactoryBuilding("F1", 200, 5.0, 4.0, 20, 100.0);
 
-        city.constructBuilding(northHouse, 1, 0);
-        city.constructBuilding(southPark, 1, 2);
-        city.constructBuilding(eastShop, 2, 1);
-        city.constructBuilding(westFactory, 0, 0);
+     city.constructBuilding(northHouse, 1, 0);
+     city.constructBuilding(southPark, 1, 2);
+     city.constructBuilding(eastShop, 2, 1);
+     city.constructBuilding(westFactory, 0, 0);
 
-        assertSame(northHouse, city.getCityGrid().getCell(1, 0).getBuilding());
-        assertSame(southPark, city.getCityGrid().getCell(1, 2).getBuilding());
-        assertSame(eastShop, city.getCityGrid().getCell(2, 1).getBuilding());
-        assertSame(westFactory, city.getCityGrid().getCell(0, 0).getBuilding());
-        assertEquals(1370, city.getBudget(), 0.0001);
-    }
+     assertSame(northHouse, city.getCityGrid().getCell(1, 0).getBuilding());
+     assertSame(southPark, city.getCityGrid().getCell(1, 2).getBuilding());
+     assertSame(eastShop, city.getCityGrid().getCell(2, 1).getBuilding());
+     assertSame(westFactory, city.getCityGrid().getCell(0, 0).getBuilding());
+     assertEquals(1320, city.getBudget(), 0.0001);
+ }
 }

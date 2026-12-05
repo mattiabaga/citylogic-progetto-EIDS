@@ -29,6 +29,10 @@ public class FactoryBuilding extends Building {
     public void onTick(City city) {
         // TODO
     }
+    @Override
+    public double getEnergyConsumption() {
+        return 25.0;
+    }
 
 }
 

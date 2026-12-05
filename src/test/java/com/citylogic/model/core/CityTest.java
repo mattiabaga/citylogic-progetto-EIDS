@@ -193,18 +193,20 @@ class CityTest {
     }
 
     @Test
-    void constructBuildingOnOccupiedCellRejectsAndPreservesBudget() {
-        City city = createCityWithBudget(500);
-        Building road = new com.citylogic.model.core.buildings.Road("R1", 50, 0.5, 0.0);
-        Building house1 = new com.citylogic.model.core.buildings.House("H1", 100, 1.0, 0.0, 20);
-        Building house2 = new com.citylogic.model.core.buildings.House("H2", 100, 1.0, 0.0, 20);
+ void constructBuildingOnOccupiedCellRejectsAndPreservesBudget() {
+     City city = createCityWithBudget(1000);
+     Building road = new com.citylogic.model.core.buildings.Road("R1", 50, 0.5, 0.0);
+     Building plant = new com.citylogic.model.core.buildings.PowerPlant("P1", 500, 10.0, 8.0, 100.0, 3);
+     Building house1 = new com.citylogic.model.core.buildings.House("H1", 100, 1.0, 0.0, 20);
+     Building house2 = new com.citylogic.model.core.buildings.House("H2", 100, 1.0, 0.0, 20);
 
-        city.constructBuilding(road, 0, 3);
-        city.constructBuilding(house1, 1, 3);
-        assertEquals(350, city.getBudget(), 0.0001);
+     city.constructBuilding(road, 0, 3);
+     city.constructBuilding(plant, 0, 2);
+     city.constructBuilding(house1, 1, 3);
+     assertEquals(350, city.getBudget(), 0.0001);
 
-        assertThrows(IllegalStateException.class, () -> city.constructBuilding(house2, 1, 3));
-        assertEquals(350, city.getBudget(), 0.0001);
-        assertSame(house1, city.getCityGrid().getCell(1, 3).getBuilding());
-    }
+     assertThrows(IllegalStateException.class, () -> city.constructBuilding(house2, 1, 3));
+     assertEquals(350, city.getBudget(), 0.0001);
+     assertSame(house1, city.getCityGrid().getCell(1, 3).getBuilding());
+ }
 }

@@ -174,6 +174,10 @@ public class City {
                     "Fondi insufficienti: richiesti " + (int) cost
                     + " crediti, disponibili " + (int) budget + " crediti");
         }
+        if (EnergyCoverageManager.requiresPower(building) && !manager.canSupply(grid, building, x, y)) {
+            throw new IllegalStateException(
+                    "Copertura energetica o capacità della centrale elettrica insufficiente per la cella (" + x + ", " + y + ")");
+        }
 
         spend(cost);
         placeBuilding(building, x, y);

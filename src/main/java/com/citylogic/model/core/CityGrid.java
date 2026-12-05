@@ -1,6 +1,7 @@
 package com.citylogic.model.core;
 
 import com.citylogic.model.core.buildings.Road;
+import com.citylogic.model.core.services.EnergyCoverageManager;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,7 +9,7 @@ import java.util.List;
  * Mappa logica bidimensionale della città.
  * Principi GRASP:
  * - Creator: istanzia e inizializza tutte le Cell della griglia.
- * - Information Expert: valida i confini, l'occupazione delle celle e la topologia stradale.
+ * - Information Expert: valida i confini, l'occupazione delle celle, la topologia stradale e la copertura energetica.
  */
 public class CityGrid {
     public static final int DEFAULT_WIDTH = 20;
@@ -17,6 +18,7 @@ public class CityGrid {
     private int width;
     private int height;
     private Cell[][] cells;
+    private final EnergyCoverageManager energyCoverageManager = new EnergyCoverageManager();
 
     /**
      * Crea la griglia MVP di default con dimensioni 20x20 e tutte le celle vuote.
@@ -87,7 +89,10 @@ public class CityGrid {
         if (b instanceof Road) {
             return canBuildRoad(x, y);
         }
-        return hasAdjacentRoad(x, y);
+        if (!hasAdjacentRoad(x, y)) {
+            return false;
+        }
+        return energyCoverageManager.canSupply(this, b, x, y);
     }
 
     public void placeBuilding(Building b, int x, int y) {
@@ -109,6 +114,10 @@ public class CityGrid {
         if (!(b instanceof Road) && !hasAdjacentRoad(x, y)) {
             throw new IllegalStateException(
                     "Ogni edificio deve essere adiacente ortogonalmente ad almeno una strada");
+        }
+        if (!energyCoverageManager.canSupply(this, b, x, y)) {
+            throw new IllegalStateException(
+                    "Copertura energetica o capacità della centrale elettrica insufficiente");
         }
         cell.setBuilding(b);
     }
