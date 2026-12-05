@@ -41,6 +41,9 @@ public class City {
     public CityState getCityState(){
         return state;
     }
+    public EnergyCoverageManager getEnergyCoverageManager() {
+        return manager;
+    }
 
     //costruttori
     public City(){
@@ -75,7 +78,15 @@ public class City {
                                     double income)
     {   
         //aggiornamento della copia di CityState
-        CityState stateUpdate = new CityState(population, happiness, pollution, energy, income);
+        CityState stateUpdate = new CityState(
+                population,
+                happiness,
+                pollution,
+                energy,
+                income,
+                state.getPowerSupply(),
+                state.getPowerDemand()
+        );
 
         //aggiornamento del budget
         if(income < 0)
@@ -128,7 +139,7 @@ public class City {
 
         grid.placeBuilding(building, x, y);
 
-        manager.updateCoverage(grid);
+        manager.updateCoverage(grid, state);
 
         notifyObservers();
     }
@@ -192,7 +203,7 @@ public class City {
 
         grid.removeBuilding(building, x, y);
 
-        manager.updateCoverage(grid);
+        manager.updateCoverage(grid, state);
 
         notifyObservers();
 

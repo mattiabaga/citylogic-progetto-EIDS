@@ -1,17 +1,26 @@
 package com.citylogic.model.core.services;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.citylogic.model.core.Building;
 import com.citylogic.model.core.Cell;
 import com.citylogic.model.core.CityGrid;
+import com.citylogic.model.core.CityState;
 import com.citylogic.model.core.buildings.FactoryBuilding;
 import com.citylogic.model.core.buildings.House;
 import com.citylogic.model.core.buildings.PowerPlant;
 import com.citylogic.model.core.buildings.Shop;
+import com.citylogic.model.observer.MetricType;
 
 public class EnergyCoverageManager {
+
+    private final Map<Building, PowerPlant> assignedPlantByBuilding = new IdentityHashMap<>();
+    private final Map<PowerPlant, Double> residualCapacityByPlant = new IdentityHashMap<>();
+    private double totalPowerSupply = 0.0;
+    private double totalPowerDemand = 0.0;
 
     /** Restituisce true se l'edificio appartiene a una zona che richiede alimentazione elettrica. */
     public static boolean requiresPower(Building building) {
@@ -56,8 +65,24 @@ public class EnergyCoverageManager {
         return false;
     }
 
+    /** Restituisce la centrale elettrica attualmente assegnata all'edificio (null se non alimentato). */
+    public PowerPlant getAssignedPowerPlant(Building building) {
+        if (building == null) {
+            return null;
+        }
+        return assignedPlantByBuilding.get(building);
+    }
+
+    /** Restituisce l'ultima capacità residua calcolata per la centrale specificata. */
+    public double getRemainingCapacity(PowerPlant plant) {
+        if (plant == null) {
+            throw new IllegalArgumentException("PowerPlant cannot be null");
+        }
+        return residualCapacityByPlant.getOrDefault(plant, plant.getEnergyProduced());
+    }
+
     /** Restituisce la capacità energetica residua della centrale situata in (plantX, plantY). */
-    public double getRemainingCapacity(CityGrid grid, int plantX, int plantY) {
+    public double getRemainingCapacity(CityGrid grid, int plantX, int y) {
         if (grid == null) {
             throw new IllegalArgumentException("CityGrid cannot be null");
         }
@@ -68,15 +93,37 @@ public class EnergyCoverageManager {
         double[] remainingCapacity = computeRemainingCapacities(powerPlants, consumerZones);
         for (int i = 0; i < powerPlants.size(); i++) {
             Cell plantCell = powerPlants.get(i);
-            if (plantCell.getX() == plantX && plantCell.getY() == plantY) {
+            if (plantCell.getX() == plantX && plantCell.getY() == y) {
                 return remainingCapacity[i];
             }
         }
         throw new IllegalArgumentException(
-                "Nessuna centrale elettrica trovata alle coordinate (" + plantX + ", " + plantY + ")");
+                "Nessuna centrale elettrica trovata alle coordinate (" + plantX + ", " + y + ")");
     }
 
+    /** Restituisce la capacità energetica totale prodotta dalle centrali presenti sulla griglia. */
+    public double getTotalPowerSupply() {
+        return totalPowerSupply;
+    }
+
+    /** Restituisce la domanda energetica totale delle zone attualmente collegate a una centrale. */
+    public double getTotalPowerDemand() {
+        return totalPowerDemand;
+    }
+
+    /**
+     * Ricalcola l'assegnazione delle zone alle centrali, la capacità residua di ciascuna centrale
+     * e la domanda energetica totale delle zone collegate.
+     */
     public void updateCoverage(CityGrid grid) {
+        updateCoverage(grid, null);
+    }
+
+    /**
+     * Ricalcola assegnazioni, capacità residue e domanda energetica totale,
+     * sincronizzando anche {@link CityState} se fornito.
+     */
+    public void updateCoverage(CityGrid grid, CityState state) {
         if (grid == null) {
             throw new IllegalArgumentException("CityGrid cannot be null");
         }
@@ -85,23 +132,47 @@ public class EnergyCoverageManager {
         List<Cell> consumerZones = new ArrayList<>();
         collectEntities(grid, powerPlants, consumerZones);
 
+        assignedPlantByBuilding.clear();
+        residualCapacityByPlant.clear();
+
         double[] remainingCapacity = new double[powerPlants.size()];
+        double supplySum = 0.0;
         for (int i = 0; i < powerPlants.size(); i++) {
             PowerPlant plant = (PowerPlant) powerPlants.get(i).getBuilding();
-            remainingCapacity[i] = plant.getEnergyProduced();
+            double produced = plant.getEnergyProduced();
+            remainingCapacity[i] = produced;
+            supplySum += produced;
         }
 
+        double connectedDemandSum = 0.0;
         for (Cell zoneCell : consumerZones) {
             Building zone = zoneCell.getBuilding();
+            double demand = zone.getEnergyConsumption();
             int bestPlantIndex = findBestPlantIndex(
-                    powerPlants, remainingCapacity, zoneCell, zone.getEnergyConsumption());
+                    powerPlants, remainingCapacity, zoneCell, demand);
             boolean supplied = bestPlantIndex >= 0;
             if (supplied) {
-                remainingCapacity[bestPlantIndex] -= zone.getEnergyConsumption();
+                PowerPlant assignedPlant = (PowerPlant) powerPlants.get(bestPlantIndex).getBuilding();
+                remainingCapacity[bestPlantIndex] -= demand;
+                assignedPlantByBuilding.put(zone, assignedPlant);
+                connectedDemandSum += demand;
             }
             if (zone instanceof House house) {
                 house.setHasEnergy(supplied);
             }
+        }
+
+        for (int i = 0; i < powerPlants.size(); i++) {
+            PowerPlant plant = (PowerPlant) powerPlants.get(i).getBuilding();
+            residualCapacityByPlant.put(plant, remainingCapacity[i]);
+        }
+
+        this.totalPowerSupply = supplySum;
+        this.totalPowerDemand = connectedDemandSum;
+
+        if (state != null) {
+            state.update(MetricType.POWER_SUPPLY, totalPowerSupply);
+            state.update(MetricType.POWER_DEMAND, totalPowerDemand);
         }
     }
 
