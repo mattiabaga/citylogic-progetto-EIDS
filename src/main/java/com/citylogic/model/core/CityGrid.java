@@ -87,7 +87,7 @@ public class CityGrid {
         if (b instanceof Road) {
             return canBuildRoad(x, y);
         }
-        return true;
+        return hasAdjacentRoad(x, y);
     }
 
     public void placeBuilding(Building b, int x, int y) {
@@ -105,6 +105,10 @@ public class CityGrid {
             }
             throw new IllegalStateException(
                     "Ogni nuova strada deve essere adiacente a una strada esistente");
+        }
+        if (!(b instanceof Road) && !hasAdjacentRoad(x, y)) {
+            throw new IllegalStateException(
+                    "Ogni edificio deve essere adiacente ortogonalmente ad almeno una strada");
         }
         cell.setBuilding(b);
     }

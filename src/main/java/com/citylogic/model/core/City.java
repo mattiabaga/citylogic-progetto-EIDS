@@ -158,6 +158,11 @@ public class City {
                     "Ogni nuova strada deve essere adiacente a una strada esistente");
         }
 
+        if (!(building instanceof Road) && !grid.hasAdjacentRoad(x, y)) {
+            throw new IllegalStateException(
+                    "Ogni edificio deve essere adiacente ortogonalmente ad almeno una strada");
+        }
+
         if (!grid.canBuild(building, x, y)) {
             throw new IllegalStateException(
                     "Costruzione non consentita nella cella (" + x + ", " + y + ")");

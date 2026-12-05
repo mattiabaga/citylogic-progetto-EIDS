@@ -53,29 +53,34 @@ class GameViewControllerGridRenderingTest {
             cellsField.setAccessible(true);
             Pane[][] visualCells = (Pane[][]) cellsField.get(viewController);
 
-            gameController.buildBuilding(BuildingType.HOUSE, 0, 0);
-            assertTrue(visualCells[0][0].getStyleClass().contains("house"));
-            assertTrue(visualCells[0][0].getStyleClass().contains("house-unpowered"));
+            // Rete stradale sul bordo superiore (y = 0) per dare accesso ortogonale agli edifici
+            for (int x = 0; x <= 4; x++) {
+                gameController.buildBuilding(BuildingType.ROAD, x, 0);
+            }
 
-            gameController.buildBuilding(BuildingType.POWER_PLANT, 0, 1);
-            assertTrue(visualCells[0][1].getStyleClass().contains("power-plant"));
-            assertTrue(visualCells[0][0].getStyleClass().contains("house-powered"));
+            gameController.buildBuilding(BuildingType.HOUSE, 0, 1);
+            assertTrue(visualCells[0][1].getStyleClass().contains("house"));
+            assertTrue(visualCells[0][1].getStyleClass().contains("house-unpowered"));
 
-            gameController.buildBuilding(BuildingType.FACTORY, 1, 0);
-            assertTrue(visualCells[1][0].getStyleClass().contains("factory"));
+            gameController.buildBuilding(BuildingType.POWER_PLANT, 1, 1);
+            assertTrue(visualCells[1][1].getStyleClass().contains("power-plant"));
+            assertTrue(visualCells[0][1].getStyleClass().contains("house-powered"));
 
-            gameController.buildBuilding(BuildingType.SHOP, 1, 1);
-            assertTrue(visualCells[1][1].getStyleClass().contains("shop"));
+            gameController.buildBuilding(BuildingType.FACTORY, 2, 1);
+            assertTrue(visualCells[2][1].getStyleClass().contains("factory"));
 
-            gameController.buildBuilding(BuildingType.PARK, 2, 1);
-            assertTrue(visualCells[2][1].getStyleClass().contains("park"));
+            gameController.buildBuilding(BuildingType.SHOP, 3, 1);
+            assertTrue(visualCells[3][1].getStyleClass().contains("shop"));
 
-            gameController.buildBuilding(BuildingType.ROAD, 2, 0);
-            assertTrue(visualCells[2][0].getStyleClass().contains("road"));
+            gameController.buildBuilding(BuildingType.PARK, 4, 1);
+            assertTrue(visualCells[4][1].getStyleClass().contains("park"));
 
-            city.getCityGrid().getCell(2, 0).clearBuilding();
+            gameController.buildBuilding(BuildingType.ROAD, 5, 0);
+            assertTrue(visualCells[5][0].getStyleClass().contains("road"));
+
+            city.getCityGrid().getCell(5, 0).clearBuilding();
             city.applyTickResults(0, 0, 0, 0, 0);
-            assertFalse(visualCells[2][0].getStyleClass().contains("road"));
+            assertFalse(visualCells[5][0].getStyleClass().contains("road"));
 
             return null;
         });

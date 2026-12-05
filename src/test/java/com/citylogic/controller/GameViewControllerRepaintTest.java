@@ -55,30 +55,34 @@ class GameViewControllerRepaintTest {
             cellsField.setAccessible(true);
             Pane[][] visualCells = (Pane[][]) cellsField.get(viewController);
 
-            // 1. Costruzione casa isolata -> dipinta come non alimentata
-            gameController.buildBuilding(BuildingType.HOUSE, 5, 5);
-            assertTrue(visualCells[5][5].getStyleClass().contains("house"));
-            assertTrue(visualCells[5][5].getStyleClass().contains("house-unpowered"));
-            assertFalse(visualCells[5][5].getStyleClass().contains("house-powered"));
+            // Strade di accesso sul bordo sinistro per dare adiacenza ortogonale agli edifici
+            gameController.buildBuilding(BuildingType.ROAD, 0, 5);
+            gameController.buildBuilding(BuildingType.ROAD, 0, 6);
 
-            // 2. Costruzione centrale entro il raggio -> repaint dinamico anche della casa a (5,5)
-            gameController.buildBuilding(BuildingType.POWER_PLANT, 6, 5);
-            assertTrue(visualCells[6][5].getStyleClass().contains("power-plant"));
-            assertTrue(visualCells[5][5].getStyleClass().contains("house-powered"));
-            assertFalse(visualCells[5][5].getStyleClass().contains("house-unpowered"));
+            // 1. Costruzione casa isolata dalla rete elettrica -> dipinta come non alimentata
+            gameController.buildBuilding(BuildingType.HOUSE, 1, 5);
+            assertTrue(visualCells[1][5].getStyleClass().contains("house"));
+            assertTrue(visualCells[1][5].getStyleClass().contains("house-unpowered"));
+            assertFalse(visualCells[1][5].getStyleClass().contains("house-powered"));
+
+            // 2. Costruzione centrale entro il raggio -> repaint dinamico anche della casa a (1,5)
+            gameController.buildBuilding(BuildingType.POWER_PLANT, 1, 6);
+            assertTrue(visualCells[1][6].getStyleClass().contains("power-plant"));
+            assertTrue(visualCells[1][5].getStyleClass().contains("house-powered"));
+            assertFalse(visualCells[1][5].getStyleClass().contains("house-unpowered"));
 
             // 3. Avanzamento tick -> nessuna duplicazione di classi CSS e sincronizzazione intatta
             gameController.nextTick();
-            long houseClassCount = visualCells[5][5].getStyleClass().stream()
+            long houseClassCount = visualCells[1][5].getStyleClass().stream()
                     .filter("house"::equals)
                     .count();
             assertEquals(1, houseClassCount);
-            assertTrue(visualCells[5][5].getStyleClass().contains("house-powered"));
+            assertTrue(visualCells[1][5].getStyleClass().contains("house-powered"));
 
             // 4. Rimozione logica e notifica -> cella ripulita
-            city.getCityGrid().getCell(6, 5).clearBuilding();
+            city.getCityGrid().getCell(1, 6).clearBuilding();
             city.applyTickResults(0, 50, 0, 0, 0);
-            assertFalse(visualCells[6][5].getStyleClass().contains("power-plant"));
+            assertFalse(visualCells[1][6].getStyleClass().contains("power-plant"));
 
             return null;
         });

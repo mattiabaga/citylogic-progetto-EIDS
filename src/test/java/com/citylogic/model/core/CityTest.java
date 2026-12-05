@@ -195,14 +195,16 @@ class CityTest {
     @Test
     void constructBuildingOnOccupiedCellRejectsAndPreservesBudget() {
         City city = createCityWithBudget(500);
+        Building road = new com.citylogic.model.core.buildings.Road("R1", 50, 0.5, 0.0);
         Building house1 = new com.citylogic.model.core.buildings.House("H1", 100, 1.0, 0.0, 20);
         Building house2 = new com.citylogic.model.core.buildings.House("H2", 100, 1.0, 0.0, 20);
 
-        city.constructBuilding(house1, 3, 3);
-        assertEquals(400, city.getBudget(), 0.0001);
+        city.constructBuilding(road, 0, 3);
+        city.constructBuilding(house1, 1, 3);
+        assertEquals(350, city.getBudget(), 0.0001);
 
-        assertThrows(IllegalStateException.class, () -> city.constructBuilding(house2, 3, 3));
-        assertEquals(400, city.getBudget(), 0.0001);
-        assertSame(house1, city.getCityGrid().getCell(3, 3).getBuilding());
+        assertThrows(IllegalStateException.class, () -> city.constructBuilding(house2, 1, 3));
+        assertEquals(350, city.getBudget(), 0.0001);
+        assertSame(house1, city.getCityGrid().getCell(1, 3).getBuilding());
     }
 }
