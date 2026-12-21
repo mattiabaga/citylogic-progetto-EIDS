@@ -16,6 +16,7 @@ public class City {
     private CityState state;
     private List<Observer> observerList;
     private EnergyCoverageManager manager;
+    private final GameLog gameLog = new GameLog();
 
     //getter
     public String getName(){
@@ -28,6 +29,10 @@ public class City {
 
     public int getTick(){
         return tick;
+    }
+
+    public List<GameEvent> getEvents() {
+        return gameLog.getEvents();
     }
 
     public PolicyManager getPolicyManager(){
@@ -141,6 +146,11 @@ public class City {
 
         manager.updateCoverage(grid, state);
 
+        String message = "Costruzione: " + building.getClass().getSimpleName()
+                + " (" + building.getId() + ") in (" + x + ", " + y + ")";
+
+        gameLog.add(new GameEvent(tick, EventCategory.CONSTRUCTION, message));
+
         notifyObservers();
     }
 
@@ -204,6 +214,11 @@ public class City {
         grid.removeBuilding(building, x, y);
 
         manager.updateCoverage(grid, state);
+
+        String message = "Demolizione: " + building.getClass().getSimpleName()
+                + " (" + building.getId() + ") in (" + x + ", " + y + ")";
+
+        gameLog.add(new GameEvent(tick, EventCategory.CONSTRUCTION, message));
 
         notifyObservers();
 
