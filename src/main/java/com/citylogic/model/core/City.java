@@ -16,6 +16,7 @@ public class City {
     private CityState state;
     private List<Observer> observerList;
     private EnergyCoverageManager manager;
+    private final GameLog gameLog = new GameLog();
 
     //getter
     public String getName(){
@@ -28,6 +29,10 @@ public class City {
 
     public int getTick(){
         return tick;
+    }
+
+    public List<GameEvent> getEvents() {
+        return gameLog.getEvents();
     }
 
     public PolicyManager getPolicyManager(){
