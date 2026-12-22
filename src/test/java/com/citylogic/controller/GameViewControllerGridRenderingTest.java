@@ -5,11 +5,18 @@ import com.citylogic.model.core.City;
 import com.citylogic.model.infrastructure.BuildingType;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
+import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
+import javafx.scene.Parent;
+import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
@@ -80,6 +87,50 @@ class GameViewControllerGridRenderingTest {
          city.applyTickResults(0, 0, 0, 0, 0);
          assertFalse(visualCells[5][0].getStyleClass().contains("road"));
 
+         return null;
+     });
+ }
+
+ @Test
+ void exitingWithoutSavingReturnsToMainMenu() throws Exception {
+     onFxThread(() -> {
+         FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(
+                 getClass().getResource("/com/citylogic/view/game-view.fxml")));
+         Parent gameView = loader.load();
+         GameViewController controller = loader.getController();
+         controller.setGameController(new GameController());
+
+         Stage stage = new Stage();
+         Scene scene = new Scene(gameView);
+         stage.setScene(scene);
+
+         Method returnToMainMenu = GameViewController.class
+                 .getDeclaredMethod("returnToMainMenu");
+         returnToMainMenu.setAccessible(true);
+         returnToMainMenu.invoke(controller);
+
+         assertNotNull(scene.lookup("#statusLabel"));
+         assertFalse(stage.isMaximized());
+         stage.close();
+         return null;
+     });
+ }
+
+ @Test
+ void settingsMenuContainsRequestedOptions() throws Exception {
+     onFxThread(() -> {
+         FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(
+                 getClass().getResource("/com/citylogic/view/game-view.fxml")));
+         loader.load();
+
+         Field menuField = GameViewController.class.getDeclaredField("settingsMenu");
+         menuField.setAccessible(true);
+         ContextMenu settingsMenu = (ContextMenu) menuField.get(loader.getController());
+
+         assertEquals(
+                 List.of("Cambia policy", "Salva ed esci", "Esci senza salvare"),
+                 settingsMenu.getItems().stream().map(MenuItem::getText).toList()
+         );
          return null;
      });
  }

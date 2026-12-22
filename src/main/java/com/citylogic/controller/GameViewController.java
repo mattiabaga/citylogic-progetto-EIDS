@@ -17,12 +17,18 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Bounds;
+import javafx.geometry.Side;
 import javafx.scene.Cursor;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.chart.LineChart;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
@@ -96,12 +102,14 @@ public class GameViewController implements Observer {
     // ----- Barra inferiore -----
     @FXML private ToggleButton buildToggle;
     @FXML private ToggleButton chartsToggle;
+    @FXML private Button settingsButton;
 
     /** Matrice delle caselle grafiche, indicizzata come cells[x][y]. */
     private final Pane[][] cells = new Pane[GRID_SIZE][GRID_SIZE];
 
     /** Gruppo dei pulsanti edificio: al massimo uno selezionato alla volta. */
     private final ToggleGroup buildingGroup = new ToggleGroup();
+    private ContextMenu settingsMenu;
 
     /** Casella evidenziata dall'ultimo clic (null se nessuna). */
     private Pane selectedCell;
@@ -141,6 +149,7 @@ public class GameViewController implements Observer {
                     city.getBudget(),
                     city.getCityState().getPopulation(),
                     city.getCityState().getHappiness(),
+                    city.getCityState().getPollution(),
                     city.getTick()
             );
         };
@@ -223,6 +232,7 @@ public class GameViewController implements Observer {
     private void initialize() {
         createGrid();
         createBuildingButtons();
+        createSettingsMenu();
         setupMapNavigation();
         // F11: passa da finestra a schermo intero e viceversa.
         // La scena esiste solo dopo che la vista è stata inserita nella finestra,
@@ -235,6 +245,7 @@ public class GameViewController implements Observer {
                     stage.maximizedProperty().addListener((o, wasMax, isMax) -> resetView());
                     stage.fullScreenProperty().addListener((o, wasFull, isFull) -> resetView());
                 }
+
                 scene.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
                     if (event.getCode() == KeyCode.F11) {
                         Stage stage = (Stage) scene.getWindow();
@@ -251,6 +262,80 @@ public class GameViewController implements Observer {
         // Le caselle si ridimensionano quando cambia lo spazio disponibile
         gridHolder.widthProperty().addListener((obs, oldV, newV) -> resizeCells());
         gridHolder.heightProperty().addListener((obs, oldV, newV) -> resizeCells());
+    }
+
+    private void createSettingsMenu() {
+        MenuItem changePolicy = new MenuItem("Cambia policy");
+        changePolicy.setOnAction(event ->
+                showUnavailableAction("Il cambio policy non è ancora disponibile."));
+
+        MenuItem saveAndExit = new MenuItem("Salva ed esci");
+        saveAndExit.setOnAction(event ->
+                showUnavailableAction(
+                        "Il salvataggio non è ancora disponibile. La partita è ancora aperta."));
+
+        MenuItem exitWithoutSaving = new MenuItem("Esci senza salvare");
+        exitWithoutSaving.setOnAction(event -> confirmExitWithoutSaving());
+
+        settingsMenu = new ContextMenu(changePolicy, saveAndExit, exitWithoutSaving);
+    }
+
+    @FXML
+    private void onOpenSettingsMenu() {
+        if (settingsMenu.isShowing()) {
+            settingsMenu.hide();
+        } else {
+            settingsMenu.show(settingsButton, Side.TOP, 0, 0);
+        }
+    }
+
+    private void showUnavailableAction(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK);
+        alert.setTitle("Funzione non disponibile");
+        alert.setHeaderText(null);
+        alert.initOwner(settingsButton.getScene().getWindow());
+        alert.showAndWait();
+    }
+
+    private void confirmExitWithoutSaving() {
+        ButtonType exit = new ButtonType("Esci", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancel = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert confirmation = new Alert(
+                Alert.AlertType.CONFIRMATION,
+                "I progressi della partita andranno persi.",
+                exit,
+                cancel
+        );
+        confirmation.setTitle("Esci senza salvare");
+        confirmation.setHeaderText("Tornare al menu principale?");
+        confirmation.setContentText("I progressi della partita andranno persi.");
+        confirmation.initOwner(settingsButton.getScene().getWindow());
+
+        if (confirmation.showAndWait().filter(exit::equals).isPresent()) {
+            returnToMainMenu();
+        }
+    }
+
+    private void returnToMainMenu() {
+        try {
+            Parent mainMenu = new FXMLLoader(Objects.requireNonNull(
+                    getClass().getResource("/com/citylogic/view/main-menu.fxml"))).load();
+            Stage stage = (Stage) gridHolder.getScene().getWindow();
+
+            gameController.getCity().removeObserver(this);
+            gridHolder.getScene().setRoot(mainMenu);
+            stage.setMaximized(false);
+        } catch (IOException e) {
+            Alert alert = new Alert(
+                    Alert.AlertType.ERROR,
+                    "Impossibile tornare al menu principale: " + e.getMessage(),
+                    ButtonType.OK
+            );
+            alert.setTitle("Errore");
+            alert.setHeaderText(null);
+            alert.initOwner(settingsButton.getScene().getWindow());
+            alert.showAndWait();
+        }
     }
 
     // =====================================================================
@@ -650,7 +735,9 @@ public class GameViewController implements Observer {
      * Pensato per essere chiamato dall'Observer della UI a ogni tick,
      * con i valori letti dal CityState.
      */
-    public void showStatus(double budget, int population, double happiness, int tick) {
-        statusDashboardController.updateMetrics(budget, population, happiness, tick);
+    public void showStatus(double budget, int population, double happiness,
+                           double pollution, int tick) {
+        statusDashboardController.updateMetrics(
+                budget, population, happiness, pollution, tick);
     }
 }

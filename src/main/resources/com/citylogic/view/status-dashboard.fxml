@@ -32,6 +32,10 @@
         <Label text="Felicità" styleClass="stat-name"/>
         <Label fx:id="happinessLabel" text="—" styleClass="stat-value"/>
     </VBox>
+    <VBox styleClass="stat">
+        <Label text="Inquinamento" styleClass="stat-name"/>
+        <Label fx:id="pollutionLabel" text="—" styleClass="stat-value"/>
+    </VBox>
 
     <!-- Spazio elastico: porta il tick sul lato destro, accanto ai controlli del tempo -->
     <Region HBox.hgrow="ALWAYS"/>

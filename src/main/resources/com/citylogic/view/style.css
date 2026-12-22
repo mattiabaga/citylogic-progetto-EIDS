@@ -196,6 +196,23 @@
     -fx-background-color: #f0f2f5;
 }
 
+/* Pulsante solo-icona per il menu delle impostazioni */
+.settings-button {
+    -fx-min-width: 44;
+    -fx-min-height: 44;
+    -fx-padding: 6;
+    -fx-font-size: 24px;
+    -fx-background-color: white;
+    -fx-border-color: #cbd2d9;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
+}
+
+.settings-button:hover {
+    -fx-background-color: #f0f2f5;
+}
+
 /* Pulsante del menù attualmente aperto */
 .bar-button:selected {
     -fx-background-color: #2563eb;

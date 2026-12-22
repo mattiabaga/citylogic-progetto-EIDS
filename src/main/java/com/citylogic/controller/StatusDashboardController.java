@@ -27,15 +27,19 @@ public class StatusDashboardController {
     private Label happinessLabel;
 
     @FXML
+    private Label pollutionLabel;
+
+    @FXML
     private Label tickLabel;
 
     /** Aggiorna tutte le metriche mostrate, compreso il tick. */
     public void updateMetrics(double budget, int population,
-                              double happiness, long tick) {
+                              double happiness, double pollution, long tick) {
 
         budgetLabel.setText(StatusDashboardFormatter.budget(budget));
         populationLabel.setText(StatusDashboardFormatter.population(population));
         happinessLabel.setText(StatusDashboardFormatter.happiness(happiness));
+        pollutionLabel.setText(StatusDashboardFormatter.pollution(pollution));
         updateTick(tick);
 
         // Evidenzia il budget negativo (il colore è definito in style.css).

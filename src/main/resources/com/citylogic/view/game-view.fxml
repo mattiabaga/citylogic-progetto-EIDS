@@ -5,6 +5,7 @@
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
@@ -18,7 +19,7 @@
     - in alto:  barra degli status (metriche della città) e, a destra,
                 i controlli per l'avanzamento del tempo (tick)
     - al centro: griglia 20x20 a caselle quadrate (costruita dal controller)
-    - in basso: pulsanti che aprono il menù di costruzione e quello dei grafici
+    - in basso: impostazioni a sinistra e pulsanti di costruzione/grafici al centro
 -->
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.citylogic.controller.GameViewController"
@@ -83,13 +84,23 @@
         </StackPane>
     </center>
 
-    <!-- ===== Barra inferiore con i pulsanti dei menù ===== -->
+    <!-- ===== Barra inferiore: impostazioni a sinistra, menù al centro ===== -->
     <bottom>
-        <HBox styleClass="bottom-bar" alignment="CENTER" spacing="12">
-            <ToggleButton fx:id="buildToggle" text="Costruisci"
-                          onAction="#onToggleBuildMenu" styleClass="bar-button"/>
-            <ToggleButton fx:id="chartsToggle" text="Grafici"
-                          onAction="#onToggleChartsMenu" styleClass="bar-button"/>
-        </HBox>
+        <BorderPane styleClass="bottom-bar">
+            <left>
+                <Button fx:id="settingsButton" text="⚙" accessibleText="Impostazioni"
+                        onAction="#onOpenSettingsMenu" styleClass="settings-button">
+                    <tooltip><Tooltip text="Impostazioni"/></tooltip>
+                </Button>
+            </left>
+            <center>
+                <HBox alignment="CENTER" spacing="12">
+                    <ToggleButton fx:id="buildToggle" text="Costruisci"
+                                  onAction="#onToggleBuildMenu" styleClass="bar-button"/>
+                    <ToggleButton fx:id="chartsToggle" text="Grafici"
+                                  onAction="#onToggleChartsMenu" styleClass="bar-button"/>
+                </HBox>
+            </center>
+        </BorderPane>
     </bottom>
 </BorderPane>
