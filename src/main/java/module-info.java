@@ -1,6 +1,7 @@
 module com.citylogic {
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.desktop;
 
     opens com.citylogic.controller to javafx.fxml;
     opens com.citylogic.model to javafx.fxml;

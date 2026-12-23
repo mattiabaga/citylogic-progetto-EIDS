@@ -4,7 +4,11 @@ public class PolicyManager {
     private PolicyStrategy currentPolicy;
 
     public void setPolicy(PolicyStrategy p) {
-        // TODO
+        if (p == null) {
+            throw new IllegalArgumentException("Policy cannot be null");
+        }
+
+        currentPolicy = p;
     }
 
     public PolicyStrategy getPolicy() {
