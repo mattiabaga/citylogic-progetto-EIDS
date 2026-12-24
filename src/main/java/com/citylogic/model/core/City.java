@@ -16,6 +16,7 @@ public class City {
     private CityState state;
     private List<Observer> observerList;
     private EnergyCoverageManager manager;
+    private final GameLog gameLog = new GameLog();
 
     //getter
     public String getName(){
@@ -28,6 +29,40 @@ public class City {
 
     public int getTick(){
         return tick;
+    }
+
+    public List<GameEvent> getEvents() {
+        return gameLog.getEvents();
+    }
+
+    public void restoreEvents(List<GameEvent> savedEvents) {
+
+        if (savedEvents == null) {
+            throw new IllegalArgumentException(
+                    "Saved events cannot be null"
+            );
+        }
+
+        List<GameEvent> snapshot = new ArrayList<>(savedEvents);
+
+        for (GameEvent event : snapshot) {
+
+            if (event == null) {
+                throw new IllegalArgumentException(
+                        "Event cannot be null"
+                );
+            }
+
+            if (event.tick() > tick) {
+                throw new IllegalArgumentException(
+                        "Event tick exceeds city tick"
+                );
+            }
+        }
+
+        gameLog.restoreEvents(snapshot);
+
+        notifyObservers();
     }
 
     public PolicyManager getPolicyManager(){
@@ -46,15 +81,44 @@ public class City {
     }
 
     //costruttori
-    public City(){
+    public City() {
         name = "DEFAULT";
         budget = 0;
         tick = 0;
-        policies = null;
+        policies = new PolicyManager();
         grid = new CityGrid();
         state = new CityState();
         observerList = new ArrayList<Observer>();
         manager = new EnergyCoverageManager();
+    }
+
+        public void setPolicy(PolicyStrategy policy) {
+            if (policy == null) {
+                throw new IllegalArgumentException("Policy cannot be null");
+            }
+
+            PolicyStrategy previousPolicy = policies.getPolicy();
+
+            policy.apply(this);
+            policies.setPolicy(policy);
+
+            String policyName = policy.getClass().getSimpleName();
+            String message;
+
+            if (previousPolicy == null) {
+                message = "Policy attivata: " + policyName;
+            } else if (previousPolicy.getClass() == policy.getClass()) {
+                message = "Policy applicata: " + policyName;
+            } else {
+                message = "Policy modificata: "
+                        + previousPolicy.getClass().getSimpleName()
+                        + " -> " + policyName;
+            }
+
+            gameLog.add(new GameEvent(tick, EventCategory.POLICY, message));
+
+            notifyObservers();
+
     }
     
     //metodi specifici di City
@@ -141,6 +205,11 @@ public class City {
 
         manager.updateCoverage(grid, state);
 
+        String message = "Costruzione: " + building.getClass().getSimpleName()
+                + " (" + building.getId() + ") in (" + x + ", " + y + ")";
+
+        gameLog.add(new GameEvent(tick, EventCategory.CONSTRUCTION, message));
+
         notifyObservers();
     }
 
@@ -204,6 +273,11 @@ public class City {
         grid.removeBuilding(building, x, y);
 
         manager.updateCoverage(grid, state);
+
+        String message = "Demolizione: " + building.getClass().getSimpleName()
+                + " (" + building.getId() + ") in (" + x + ", " + y + ")";
+
+        gameLog.add(new GameEvent(tick, EventCategory.CONSTRUCTION, message));
 
         notifyObservers();
 

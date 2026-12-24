@@ -31,7 +31,7 @@ public class GameController {
     }
 
     public void setPolicy(PolicyStrategy p) {
-        // TODO
+        city.setPolicy(p);
     }
 
     public void nextTick() {
