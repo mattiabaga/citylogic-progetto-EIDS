@@ -16,6 +16,7 @@ public class City {
     private CityState state;
     private List<Observer> observerList;
     private EnergyCoverageManager manager;
+    private final HistoryLog historyLog = new HistoryLog();
 
     //getter
     public String getName(){
@@ -28,6 +29,10 @@ public class City {
 
     public int getTick(){
         return tick;
+    }
+
+    public List<MetricSnapshot> getMetricHistory() {
+        return historyLog.getSnapshots();
     }
 
     public PolicyManager getPolicyManager(){
@@ -105,6 +110,14 @@ public class City {
 
         //aggiornamento dei tick
         this.tick++;
+
+        historyLog.add(new MetricSnapshot(
+                this.tick,
+                this.budget,
+                this.state.getPopulation(),
+                this.state.getHappiness(),
+                this.state.getPollution()
+        ));
 
         //aggiornamento degli observer
         this.notifyObservers();     //DA AGGIUSTARE SE GLI OBSERVER POSSONO LANCIARE ECCEZIONI
