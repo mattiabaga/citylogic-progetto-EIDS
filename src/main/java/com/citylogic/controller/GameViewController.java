@@ -11,6 +11,7 @@ import com.citylogic.model.core.buildings.PowerPlant;
 import com.citylogic.model.core.buildings.Road;
 import com.citylogic.model.core.buildings.Shop;
 import com.citylogic.model.infrastructure.BuildingType;
+import com.citylogic.model.infrastructure.SaveManager;
 import com.citylogic.model.observer.Observer;
 
 import javafx.application.Platform;
@@ -29,6 +30,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
@@ -47,6 +49,8 @@ import javafx.stage.Stage;
 
 
 import java.io.IOException;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
@@ -103,6 +107,7 @@ public class GameViewController implements Observer {
     @FXML private ToggleButton buildToggle;
     @FXML private ToggleButton chartsToggle;
     @FXML private Button settingsButton;
+    @FXML private Label gameNameLabel;
 
     /** Matrice delle caselle grafiche, indicizzata come cells[x][y]. */
     private final Pane[][] cells = new Pane[GRID_SIZE][GRID_SIZE];
@@ -125,6 +130,7 @@ public class GameViewController implements Observer {
     private boolean panning;
 
     private GameController gameController;
+    private String gameName;
 
     /*Chiamato dal MainMenuController per collegare il gameController e un observer alla classe*/
     public void setGameController(GameController gameController) {
@@ -132,7 +138,20 @@ public class GameViewController implements Observer {
             throw new IllegalArgumentException("GameController cannot be null");
         }
 
+        setGameController(gameController, gameController.getCity().getName());
+    }
+
+    public void setGameController(GameController gameController, String gameName) {
+        if (gameController == null) {
+            throw new IllegalArgumentException("GameController cannot be null");
+        }
+        if (gameName == null || gameName.isBlank()) {
+            throw new IllegalArgumentException("Game name cannot be empty");
+        }
+
         this.gameController = gameController;
+        this.gameName = gameName;
+        gameNameLabel.setText("Partita: " + gameName);
 
         City city = gameController.getCity();
         city.addObserver(this);
@@ -270,9 +289,7 @@ public class GameViewController implements Observer {
                 showUnavailableAction("Il cambio policy non è ancora disponibile."));
 
         MenuItem saveAndExit = new MenuItem("Salva ed esci");
-        saveAndExit.setOnAction(event ->
-                showUnavailableAction(
-                        "Il salvataggio non è ancora disponibile. La partita è ancora aperta."));
+        saveAndExit.setOnAction(event -> saveAndExit());
 
         MenuItem exitWithoutSaving = new MenuItem("Esci senza salvare");
         exitWithoutSaving.setOnAction(event -> confirmExitWithoutSaving());
@@ -295,6 +312,36 @@ public class GameViewController implements Observer {
         alert.setHeaderText(null);
         alert.initOwner(settingsButton.getScene().getWindow());
         alert.showAndWait();
+    }
+
+    private void saveAndExit() {
+        TextInputDialog dialog = new TextInputDialog(gameName);
+        dialog.setTitle("Salva la partita");
+        dialog.setHeaderText("Scegli un nome per il salvataggio");
+        dialog.setContentText("Nome:");
+        dialog.initOwner(settingsButton.getScene().getWindow());
+
+        dialog.showAndWait().ifPresent(name -> {
+            try {
+                Path savePath = SaveManager.createSavePath(
+                        name,
+                        Path.of(System.getProperty("user.dir"), "saves"),
+                        LocalDateTime.now()
+                );
+                gameController.save(savePath.toString());
+                returnToMainMenu();
+            } catch (IOException | IllegalArgumentException e) {
+                Alert alert = new Alert(
+                        Alert.AlertType.ERROR,
+                        "Impossibile salvare la partita: " + e.getMessage(),
+                        ButtonType.OK
+                );
+                alert.setTitle("Errore di salvataggio");
+                alert.setHeaderText(null);
+                alert.initOwner(settingsButton.getScene().getWindow());
+                alert.showAndWait();
+            }
+        });
     }
 
     private void confirmExitWithoutSaving() {

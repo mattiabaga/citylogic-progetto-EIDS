@@ -2,6 +2,7 @@ package com.citylogic.model.core;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Objects;
 
 import com.citylogic.model.core.services.EnergyCoverageManager;
 import com.citylogic.model.observer.Observer;
@@ -55,6 +56,28 @@ public class City {
         state = new CityState();
         observerList = new ArrayList<Observer>();
         manager = new EnergyCoverageManager();
+    }
+
+    public static City restore(
+            String name, double budget, int tick, CityGrid grid, CityState state) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("City name cannot be empty");
+        }
+        if (!Double.isFinite(budget) || budget < 0) {
+            throw new IllegalArgumentException("City budget must be finite and non-negative");
+        }
+        if (tick < 0) {
+            throw new IllegalArgumentException("City tick cannot be negative");
+        }
+
+        City city = new City();
+        city.name = name;
+        city.budget = budget;
+        city.tick = tick;
+        city.grid = Objects.requireNonNull(grid, "City grid cannot be null");
+        city.state = Objects.requireNonNull(state, "City state cannot be null");
+        city.manager.updateCoverage(city.grid, city.state);
+        return city;
     }
     
     //metodi specifici di City

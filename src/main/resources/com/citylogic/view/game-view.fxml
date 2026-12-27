@@ -88,10 +88,13 @@
     <bottom>
         <BorderPane styleClass="bottom-bar">
             <left>
-                <Button fx:id="settingsButton" text="⚙" accessibleText="Impostazioni"
-                        onAction="#onOpenSettingsMenu" styleClass="settings-button">
-                    <tooltip><Tooltip text="Impostazioni"/></tooltip>
-                </Button>
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Button fx:id="settingsButton" text="⚙" accessibleText="Impostazioni"
+                            onAction="#onOpenSettingsMenu" styleClass="settings-button">
+                        <tooltip><Tooltip text="Impostazioni"/></tooltip>
+                    </Button>
+                    <Label fx:id="gameNameLabel" styleClass="game-name"/>
+                </HBox>
             </left>
             <center>
                 <HBox alignment="CENTER" spacing="12">

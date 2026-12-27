@@ -180,6 +180,12 @@
     -fx-padding: 10 16;
 }
 
+.game-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #616e7c;
+}
+
 .bar-button {
     -fx-font-size: 14px;
     -fx-min-width: 130;

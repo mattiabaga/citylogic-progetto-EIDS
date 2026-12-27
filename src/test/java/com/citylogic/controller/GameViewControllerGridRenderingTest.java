@@ -6,6 +6,7 @@ import com.citylogic.model.infrastructure.BuildingType;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
@@ -131,6 +132,22 @@ class GameViewControllerGridRenderingTest {
                  List.of("Cambia policy", "Salva ed esci", "Esci senza salvare"),
                  settingsMenu.getItems().stream().map(MenuItem::getText).toList()
          );
+         return null;
+     });
+ }
+
+ @Test
+ void displaysLoadedSaveNameInBottomBar() throws Exception {
+     onFxThread(() -> {
+         FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(
+                 getClass().getResource("/com/citylogic/view/game-view.fxml")));
+         Parent gameView = loader.load();
+         GameViewController controller = loader.getController();
+
+         controller.setGameController(new GameController(), "Nuova Città");
+
+         Label gameNameLabel = (Label) gameView.lookup("#gameNameLabel");
+         assertEquals("Partita: Nuova Città", gameNameLabel.getText());
          return null;
      });
  }

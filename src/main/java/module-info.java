@@ -1,6 +1,7 @@
 module com.citylogic {
     requires javafx.controls;
     requires javafx.fxml;
+    requires com.fasterxml.jackson.databind;
 
     opens com.citylogic.controller to javafx.fxml;
     opens com.citylogic.model to javafx.fxml;
