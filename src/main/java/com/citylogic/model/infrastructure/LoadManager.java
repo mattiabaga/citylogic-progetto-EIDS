@@ -12,10 +12,21 @@ public class LoadManager {
 
         if (city == null) {
             throw new IllegalArgumentException(
-                    "City cannot be null"
-            );
+                    "City cannot be null");
         }
 
         city.restoreEvents(EventLogJson.deserialize(json));
+    }
+
+    public void restoreMetricHistory(City city, String json) {
+
+        if (city == null) {
+            throw new IllegalArgumentException(
+                    "City cannot be null");
+        }
+
+        city.restoreMetricHistory(
+                MetricHistoryJson.deserialize(json)
+        );
     }
 }

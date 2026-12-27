@@ -12,10 +12,21 @@ public class SaveManager {
 
         if (city == null) {
             throw new IllegalArgumentException(
-                    "City cannot be null"
-            );
+                    "City cannot be null");
         }
 
         return EventLogJson.serialize(city.getEvents());
+    }
+
+    public String serializeMetricHistory(City city) {
+
+        if (city == null) {
+            throw new IllegalArgumentException(
+                    "City cannot be null");
+        }
+
+        return MetricHistoryJson.serialize(
+                city.getMetricHistory()
+        );
     }
 }
