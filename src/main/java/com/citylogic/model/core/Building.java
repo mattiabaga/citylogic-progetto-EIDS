@@ -38,6 +38,17 @@ public abstract class Building {
         return pollutionProduced;
     }
 
+    public Map<String, String> getInformation() {
+        Map<String, String> information = new LinkedHashMap<>();
+
+        information.put("ID", id);
+        information.put("Costo", cost + " crediti");
+        information.put("Manutenzione", maintenance + " crediti/tick");
+        information.put("Inquinamento prodotto", String.valueOf(pollutionProduced));
+
+        return Collections.unmodifiableMap(information);
+    }
+
      //da sistemare
     public void onTick(City city) {
         // TODO

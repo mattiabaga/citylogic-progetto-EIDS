@@ -117,7 +117,7 @@ public class City {
     //costruttori
     public City() {
         name = "DEFAULT";
-        budget = 100000;
+        budget = 0;
         tick = 0;
         policies = new PolicyManager();
         grid = new CityGrid();
