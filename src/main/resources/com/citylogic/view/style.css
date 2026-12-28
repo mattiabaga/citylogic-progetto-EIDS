@@ -323,3 +323,15 @@
 .info-close-button:hover {
     -fx-background-color: #f0f2f5;
 }
+
+.info-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #616e7c;
+    -fx-min-width: 115px;
+}
+
+.info-value {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2933;
+}

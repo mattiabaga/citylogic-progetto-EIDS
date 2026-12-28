@@ -31,6 +31,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -94,6 +95,11 @@ public class GameViewController implements Observer {
     @FXML private FlowPane buildingButtons;
     @FXML private Label buildHint;
     @FXML private LineChart<Number, Number> metricsChart;
+
+    // ----- Pannello informativo degli edifici -----
+    @FXML private VBox buildingInfoPanel;
+    @FXML private VBox buildingInfoContent;
+    @FXML private Label buildingInfoTitle;
 
     // ----- Barra inferiore -----
     @FXML private ToggleButton buildToggle;
@@ -222,6 +228,45 @@ public class GameViewController implements Observer {
         }
 
         visualCell.requestLayout();
+    }
+
+    /**
+    * Visualizza le informazioni dell'edificio selezionato.
+    */
+    private void showBuildingInformation(Building building) {
+
+        buildingInfoContent.getChildren().clear();
+
+        if (building == null) {
+            buildingInfoPanel.setVisible(false);
+            buildingInfoPanel.setManaged(false);
+            return;
+        }
+
+        buildingInfoTitle.setText("Edificio: " + building.getId());
+
+        Map<String, String> information = building.getInformation();
+
+        for (Map.Entry<String, String> entry : information.entrySet()) {
+
+            HBox row = new HBox(10);
+            row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+            Label name = new Label(entry.getKey());
+            name.getStyleClass().add("info-label");
+            name.setWrapText(true);
+
+            Label value = new Label(entry.getValue());
+            value.getStyleClass().add("info-value");
+            value.setWrapText(true);
+
+            row.getChildren().addAll(name, value);
+
+            buildingInfoContent.getChildren().add(row);
+        }
+
+        buildingInfoPanel.setManaged(true);
+        buildingInfoPanel.setVisible(true);
     }
 
     /** Chiamato automaticamente da JavaFX dopo aver caricato l'FXML. */
@@ -448,6 +493,7 @@ public class GameViewController implements Observer {
     }
 
     selectedBuildingInformation = Collections.emptyMap();
+    showBuildingInformation(null);
 
      if (gameController == null) {
          showBuildError("Partita non inizializzata.", cells[x][y]);
