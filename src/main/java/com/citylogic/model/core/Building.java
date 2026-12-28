@@ -1,4 +1,7 @@
 package com.citylogic.model.core;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public abstract class Building {
     private String id;

@@ -2,6 +2,9 @@ package com.citylogic.model.core.buildings;
 
 import com.citylogic.model.core.Building;
 import com.citylogic.model.core.City;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class PowerPlant extends Building {
     private double energyProduced;  //NOT IN USE
@@ -26,6 +29,17 @@ public class PowerPlant extends Building {
 
     public int getEnergyRadius(){
         return energyRange;
+    }
+
+    @Override
+    public Map<String, String> getInformation() {
+        Map<String, String> information =
+                new LinkedHashMap<>(super.getInformation());
+
+        information.put("Produzione energia configurata", String.valueOf(energyProduced));
+        information.put("Raggio di copertura", String.valueOf(energyRange));
+
+        return Collections.unmodifiableMap(information);
     }
 
     @Override
