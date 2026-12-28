@@ -489,6 +489,8 @@ public class GameViewController implements Observer {
                 ? Collections.emptyMap()
                 : building.getInformation();
 
+        showBuildingInformation(building);
+
         return;
     }
 
