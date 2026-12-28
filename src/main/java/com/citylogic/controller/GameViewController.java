@@ -42,6 +42,8 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.util.Objects;
+import java.util.Collections;
+import java.util.Map;
 
 /**
  * Controller della schermata di gioco (game-view.fxml).
@@ -117,6 +119,10 @@ public class GameViewController implements Observer {
     private boolean panning;
 
     private GameController gameController;
+
+    /**Informazioni necessarie al pannello informativo contestuale */
+    private Map<String, String> selectedBuildingInformation =
+        Collections.emptyMap();
 
     /*Chiamato dal MainMenuController per collegare il gameController e un observer alla classe*/
     public void setGameController(GameController gameController) {
@@ -423,9 +429,25 @@ public class GameViewController implements Observer {
      selectedCell.getStyleClass().add("selected");
 
      BuildingType selectedType = getSelectedBuildingType();
-     if (selectedType == null) {
-         return;
-     }
+
+    if (gameController == null) {
+        return;
+    }
+
+    if (selectedType == null) {
+        Building building = gameController.getCity()
+                .getCityGrid()
+                .getCell(x, y)
+                .getBuilding();
+
+        selectedBuildingInformation = building == null
+                ? Collections.emptyMap()
+                : building.getInformation();
+
+        return;
+    }
+
+    selectedBuildingInformation = Collections.emptyMap();
 
      if (gameController == null) {
          showBuildError("Partita non inizializzata.", cells[x][y]);

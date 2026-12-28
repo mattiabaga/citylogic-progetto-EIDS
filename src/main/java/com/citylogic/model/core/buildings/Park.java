@@ -21,6 +21,16 @@ public class Park extends Building {
     public double getPollutionReduction(){
         return pollutionReduction;
     }
+
+    @Override
+    public Map<String, String> getInformation() {
+        Map<String, String> information =
+                new LinkedHashMap<>(super.getInformation());
+
+        information.put("Riduzione inquinamento", String.valueOf(pollutionReduction));
+
+        return Collections.unmodifiableMap(information);
+    }
     @Override
     public void onTick(City city) {
         // TODO
