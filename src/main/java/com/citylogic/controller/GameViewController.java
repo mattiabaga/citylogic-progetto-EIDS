@@ -151,10 +151,16 @@ public class GameViewController implements Observer {
     @Override   /*Override per l'observer */
     public void update(City city) {
         Runnable updateUI = () -> {
+
+            // Aggiorna sempre la griglia.
             refreshGrid(city);
 
-            // Aggiorna anche il pannello informativo, se aperto.
-            if (buildingInfoPanel.isVisible()
+            // Aggiorna il pannello informativo solo se è stato
+            // inizializzato tramite caricamento dell'FXML.
+            if (buildingInfoPanel != null
+                    && buildingInfoContent != null
+                    && buildingInfoTitle != null
+                    && buildingInfoPanel.isVisible()
                     && selectedBuildingX >= 0
                     && selectedBuildingY >= 0) {
 
@@ -166,6 +172,7 @@ public class GameViewController implements Observer {
                     closeBuildingInfoPanel();
 
                 } else {
+
                     Building building = modelGrid
                             .getCell(selectedBuildingX, selectedBuildingY)
                             .getBuilding();
@@ -178,6 +185,8 @@ public class GameViewController implements Observer {
                 }
             }
 
+            // La Dashboard deve essere aggiornata indipendentemente
+            // dalla presenza del pannello informativo.
             showStatus(
                     city.getBudget(),
                     city.getCityState().getPopulation(),
