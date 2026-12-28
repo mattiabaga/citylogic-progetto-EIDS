@@ -300,3 +300,26 @@
 .road {
     -fx-background-color: #5d6d7e;
 }
+
+/* --- Pannello informativo degli edifici --- */
+
+.building-info-panel {
+    -fx-pref-width: 260;
+    -fx-max-width: 280;
+    -fx-max-height: 380;
+}
+
+.info-close-button {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-padding: 2 6;
+    -fx-background-color: transparent;
+    -fx-text-fill: #616e7c;
+    -fx-cursor: hand;
+}
+
+.info-close-button:hover {
+    -fx-background-color: #f0f2f5;
+}
