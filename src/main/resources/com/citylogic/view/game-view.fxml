@@ -73,7 +73,8 @@
                         HBox.hgrow="ALWAYS"/>
 
                     <Button text="×"
-                            styleClass="info-close-button"/>
+                        styleClass="info-close-button"
+                        onAction="#closeBuildingInfoPanel"/>
                 </HBox>
 
                 <VBox fx:id="buildingInfoContent" spacing="8"/>

@@ -304,6 +304,14 @@ public class GameViewController implements Observer {
         gridHolder.heightProperty().addListener((obs, oldV, newV) -> resizeCells());
     }
 
+    @FXML
+    private void closeBuildingInfoPanel() {
+        buildingInfoPanel.setVisible(false);
+        buildingInfoPanel.setManaged(false);
+
+        selectedBuildingInformation = Collections.emptyMap();
+    }
+
     // =====================================================================
     // Griglia
     // =====================================================================
@@ -465,50 +473,48 @@ public class GameViewController implements Observer {
 
     /** Gestisce il clic su una casella: la evidenzia e delega la costruzione al GameController. */
     private void onCellClicked(int x, int y) {
-     clearErrorFeedback();
+        clearErrorFeedback();
 
-     if (selectedCell != null) {
-         selectedCell.getStyleClass().remove("selected");
-     }
-     selectedCell = cells[x][y];
-     selectedCell.getStyleClass().add("selected");
+        if (selectedCell != null) {
+            selectedCell.getStyleClass().remove("selected");
+        }
 
-     BuildingType selectedType = getSelectedBuildingType();
+        selectedCell = cells[x][y];
+        selectedCell.getStyleClass().add("selected");
 
-    if (gameController == null) {
-        return;
+        BuildingType selectedType = getSelectedBuildingType();
+
+        if (gameController == null) {
+            return;
+        }
+
+        // Nessun edificio selezionato dal menu: visualizza quello presente nella cella.
+        if (selectedType == null) {
+            Building building = gameController.getCity()
+                    .getCityGrid()
+                    .getCell(x, y)
+                    .getBuilding();
+
+            selectedBuildingInformation = building == null
+                    ? Collections.emptyMap()
+                    : building.getInformation();
+
+            showBuildingInformation(building);
+            return;
+        }
+
+        // È stata selezionata una costruzione: chiude il pannello informativo.
+        closeBuildingInfoPanel();
+
+        try {
+            gameController.buildBuilding(selectedType, x, y);
+            buildHint.setText(
+                    getDisplayName(selectedType) + " → casella (" + x + ", " + y + ")"
+            );
+        } catch (RuntimeException e) {
+            showBuildError(e.getMessage(), cells[x][y]);
+        }
     }
-
-    if (selectedType == null) {
-        Building building = gameController.getCity()
-                .getCityGrid()
-                .getCell(x, y)
-                .getBuilding();
-
-        selectedBuildingInformation = building == null
-                ? Collections.emptyMap()
-                : building.getInformation();
-
-        showBuildingInformation(building);
-
-        return;
-    }
-
-    selectedBuildingInformation = Collections.emptyMap();
-    showBuildingInformation(null);
-
-     if (gameController == null) {
-         showBuildError("Partita non inizializzata.", cells[x][y]);
-         return;
-     }
-
-     try {
-         gameController.buildBuilding(selectedType, x, y);
-         buildHint.setText(getDisplayName(selectedType) + " → casella (" + x + ", " + y + ")");
-     } catch (RuntimeException e) {
-         showBuildError(e.getMessage(), cells[x][y]);
-     }
- }
 
  private void showBuildError(String message, Pane cell) {
      if (!buildHint.getStyleClass().contains("hint-error")) {
@@ -583,6 +589,7 @@ public class GameViewController implements Observer {
     public void clearBuildingSelection() {
         clearErrorFeedback();
         buildingGroup.selectToggle(null);
+        closeBuildingInfoPanel();   
     }
 
     /** Pulsante "Costruisci": apre/chiude il relativo menù. */
