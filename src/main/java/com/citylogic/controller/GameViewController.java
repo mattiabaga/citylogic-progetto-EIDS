@@ -130,6 +130,10 @@ public class GameViewController implements Observer {
     private Map<String, String> selectedBuildingInformation =
         Collections.emptyMap();
 
+    /**Ultima posizione a cui si riferisce il pannello informativo contestuale */
+    private int selectedBuildingX = -1;
+    private int selectedBuildingY = -1;
+
     /*Chiamato dal MainMenuController per collegare il gameController e un observer alla classe*/
     public void setGameController(GameController gameController) {
         if (gameController == null) {
@@ -148,6 +152,31 @@ public class GameViewController implements Observer {
     public void update(City city) {
         Runnable updateUI = () -> {
             refreshGrid(city);
+
+            // Aggiorna anche il pannello informativo, se aperto.
+            if (buildingInfoPanel.isVisible()
+                    && selectedBuildingX >= 0
+                    && selectedBuildingY >= 0) {
+
+                CityGrid modelGrid = city.getCityGrid();
+
+                if (selectedBuildingX >= modelGrid.getWidth()
+                        || selectedBuildingY >= modelGrid.getHeight()) {
+
+                    closeBuildingInfoPanel();
+
+                } else {
+                    Building building = modelGrid
+                            .getCell(selectedBuildingX, selectedBuildingY)
+                            .getBuilding();
+
+                    if (building == null) {
+                        closeBuildingInfoPanel();
+                    } else {
+                        showBuildingInformation(building);
+                    }
+                }
+            }
 
             showStatus(
                     city.getBudget(),
@@ -233,21 +262,21 @@ public class GameViewController implements Observer {
     /**
     * Visualizza le informazioni dell'edificio selezionato.
     */
-    private void showBuildingInformation(Building building) {
+   private void showBuildingInformation(Building building) {
 
         buildingInfoContent.getChildren().clear();
 
         if (building == null) {
-            buildingInfoPanel.setVisible(false);
-            buildingInfoPanel.setManaged(false);
+            closeBuildingInfoPanel();
             return;
         }
 
+        selectedBuildingInformation = building.getInformation();
+
         buildingInfoTitle.setText("Edificio: " + building.getId());
 
-        Map<String, String> information = building.getInformation();
-
-        for (Map.Entry<String, String> entry : information.entrySet()) {
+        for (Map.Entry<String, String> entry
+                : selectedBuildingInformation.entrySet()) {
 
             HBox row = new HBox(10);
             row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
@@ -261,7 +290,6 @@ public class GameViewController implements Observer {
             value.setWrapText(true);
 
             row.getChildren().addAll(name, value);
-
             buildingInfoContent.getChildren().add(row);
         }
 
@@ -306,10 +334,21 @@ public class GameViewController implements Observer {
 
     @FXML
     private void closeBuildingInfoPanel() {
+
         buildingInfoPanel.setVisible(false);
         buildingInfoPanel.setManaged(false);
 
+        buildingInfoContent.getChildren().clear();
+
         selectedBuildingInformation = Collections.emptyMap();
+
+        selectedBuildingX = -1;
+        selectedBuildingY = -1;
+
+        if (selectedCell != null) {
+            selectedCell.getStyleClass().remove("selected");
+            selectedCell = null;
+        }
     }
 
     // =====================================================================
@@ -490,14 +529,19 @@ public class GameViewController implements Observer {
 
         // Nessun edificio selezionato dal menu: visualizza quello presente nella cella.
         if (selectedType == null) {
+
             Building building = gameController.getCity()
                     .getCityGrid()
                     .getCell(x, y)
                     .getBuilding();
 
-            selectedBuildingInformation = building == null
-                    ? Collections.emptyMap()
-                    : building.getInformation();
+            if (building == null) {
+                closeBuildingInfoPanel();
+                return;
+            }
+
+            selectedBuildingX = x;
+            selectedBuildingY = y;
 
             showBuildingInformation(building);
             return;
