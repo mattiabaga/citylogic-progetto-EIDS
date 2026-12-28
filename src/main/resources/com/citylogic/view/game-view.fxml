@@ -52,6 +52,34 @@
                 <GridPane fx:id="cityGrid" styleClass="city-grid"/>
             </StackPane>
 
+            <!-- Pannello informativo contestuale -->
+            <VBox fx:id="buildingInfoPanel"
+                styleClass="overlay-panel building-info-panel"
+                spacing="10"
+                visible="false"
+                managed="false"
+                StackPane.alignment="CENTER_RIGHT"
+                maxWidth="280"
+                maxHeight="380">
+
+                <StackPane.margin>
+                    <Insets right="12"/>
+                </StackPane.margin>
+
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label fx:id="buildingInfoTitle"
+                        text="Dettagli edificio"
+                        styleClass="panel-title"
+                        HBox.hgrow="ALWAYS"/>
+
+                    <Button text="×"
+                            styleClass="info-close-button"/>
+                </HBox>
+
+                <VBox fx:id="buildingInfoContent" spacing="8"/>
+
+            </VBox>
+
             <!-- Menù di costruzione (nascosto finché non si preme "Costruisci") -->
             <VBox fx:id="buildPanel" styleClass="overlay-panel" spacing="10"
                   visible="false" managed="false"
