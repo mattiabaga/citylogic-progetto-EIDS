@@ -16,6 +16,12 @@ public class PolicyManager {
     }
 
     public void applyPolicy(CityState state) {
-        // TODO
+        if (state == null) {
+            throw new IllegalArgumentException("CityState cannot be null");
+        }
+
+        if (currentPolicy != null) {
+            currentPolicy.applyToMetrics(state);
+        }
     }
 }
