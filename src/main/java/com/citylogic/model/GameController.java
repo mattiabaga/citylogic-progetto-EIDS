@@ -33,6 +33,10 @@ public class GameController {
     public void setPolicy(PolicyStrategy p) {
         city.setPolicy(p);
     }
+    //Praticamente rende disponibile la funzione appena implementata in City
+    public void deactivatePolicy() {
+        city.deactivatePolicy();
+    }
 
     public void nextTick() {
         tickEngine.tick();

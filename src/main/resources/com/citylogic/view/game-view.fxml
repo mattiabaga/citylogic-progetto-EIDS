@@ -89,9 +89,16 @@
                            styleClass="panel-hint" wrapText="true"/>
                 </VBox>
                 <FlowPane fx:id="policyButtons" hgap="8" vgap="8"/>
-                <Label fx:id="policyHint"
-                       text="Scegli una policy urbana da attivare o modificare."
-                       styleClass="panel-hint" wrapText="true"/>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label fx:id="policyHint"
+                           text="Scegli una policy urbana da attivare o modificare."
+                           styleClass="panel-hint" wrapText="true"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="deactivatePolicyButton" text="Disattiva policy"
+                            onAction="#onDeactivatePolicy"
+                            styleClass="secondary-button, policy-deactivate-button"
+                            disable="true"/>
+                </HBox>
             </VBox>
 
             <!-- Menù dei grafici -->

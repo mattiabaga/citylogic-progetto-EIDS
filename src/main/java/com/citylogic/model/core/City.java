@@ -154,7 +154,21 @@ public class City {
             notifyObservers();
 
     }
-    
+
+    //Funzione utile a disattivare la policy attiva se esite e mostra una notifica
+    public void deactivatePolicy() {
+        PolicyStrategy previousPolicy = policies.getPolicy();
+        if (previousPolicy == null) {
+            return;
+        }
+
+        policies.clearPolicy();
+
+        String message = "Policy disattivata: " + previousPolicy.getDisplayName();
+        gameLog.add(new GameEvent(tick, EventCategory.POLICY, message));
+
+        notifyObservers();
+    }
     //metodi specifici di City
     public void spend(double amount) {
          if (!Double.isFinite(amount))

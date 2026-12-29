@@ -13,6 +13,9 @@ import com.citylogic.model.core.buildings.Road;
 import com.citylogic.model.core.buildings.Shop;
 import com.citylogic.model.core.policies.GreenPolicy;
 import com.citylogic.model.core.policies.IndustrialExpansionPolicy;
+import com.citylogic.model.core.policies.EnvironmentalRegulationPolicy;
+import com.citylogic.model.core.policies.IncentivesPolicy;
+import com.citylogic.model.core.policies.TaxPolicy;
 import com.citylogic.model.infrastructure.BuildingType;
 import com.citylogic.model.observer.EventSystem;
 import com.citylogic.model.observer.Observer;
@@ -115,6 +118,7 @@ public class GameViewController implements Observer {
     @FXML private Label activePolicyEffectsLabel;
     @FXML private FlowPane policyButtons;
     @FXML private Label policyHint;
+    @FXML private Button deactivatePolicyButton;
     @FXML private ToggleButton policyToggle;
     @FXML private VBox policyNotificationBanner;
     @FXML private Label policyNotificationTitle;
@@ -578,7 +582,10 @@ public class GameViewController implements Observer {
 
         List<PolicyStrategy> availablePolicies = List.of(
                 new GreenPolicy(),
-                new IndustrialExpansionPolicy()
+                new IndustrialExpansionPolicy(),
+                new TaxPolicy(),
+                new EnvironmentalRegulationPolicy(),
+                new IncentivesPolicy()
         );
 
         for (PolicyStrategy policy : availablePolicies) {
@@ -609,6 +616,26 @@ public class GameViewController implements Observer {
             showPolicyError("Impossibile applicare la policy: " + e.getMessage());
         }
     }
+    @FXML
+    private void onDeactivatePolicy() {
+        if (policyHint != null) {
+            policyHint.getStyleClass().remove("hint-error");
+        }
+
+        if (gameController == null) {
+            showPolicyError("Partita non inizializzata.");
+            return;
+        }
+
+        try {
+            gameController.deactivatePolicy();
+            if (policyHint != null) {
+                policyHint.setText(DEFAULT_POLICY_HINT);
+            }
+        } catch (RuntimeException e) {
+            showPolicyError("Impossibile disattivare la policy: " + e.getMessage());
+        }
+    }
 
     private void refreshPolicyStatus(City city) {
         if (activePolicyLabel == null || activePolicyEffectsLabel == null) {
@@ -635,6 +662,9 @@ public class GameViewController implements Observer {
                     node.getStyleClass().add("policy-button-active");
                 }
             }
+        }
+        if (deactivatePolicyButton != null) {
+            deactivatePolicyButton.setDisable(current == null);
         }
     }
 

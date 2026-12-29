@@ -372,3 +372,7 @@
 .policy-notification-close:hover {
     -fx-text-fill: #1f2933;
 }
+.policy-deactivate-button {
+    -fx-font-size: 13px;
+    -fx-padding: 6 12;
+}

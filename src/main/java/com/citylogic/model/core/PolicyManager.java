@@ -14,7 +14,15 @@ public class PolicyManager {
     public PolicyStrategy getPolicy() {
         return currentPolicy;
     }
+    //aggiunta disattivazione dinamica
+    public boolean hasActivePolicy() {
+        return currentPolicy != null;
+    }
 
+    public void clearPolicy() {
+        currentPolicy = null;
+    }
+//
     public void applyPolicy(CityState state) {
         if (state == null) {
             throw new IllegalArgumentException("CityState cannot be null");
