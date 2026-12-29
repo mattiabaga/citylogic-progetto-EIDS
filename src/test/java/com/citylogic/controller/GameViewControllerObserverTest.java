@@ -145,12 +145,14 @@ class GameViewControllerObserverTest {
         Label populationLabel = new Label();
         Label happinessLabel = new Label();
         Label pollutionLabel = new Label();
+        Label policyLabel = new Label();
         Label tickLabel = new Label();
 
         setField(dashboardController, "budgetLabel", budgetLabel);
         setField(dashboardController, "populationLabel", populationLabel);
         setField(dashboardController, "happinessLabel", happinessLabel);
         setField(dashboardController, "pollutionLabel", pollutionLabel);
+        setField(dashboardController, "policyLabel", policyLabel);
         setField(dashboardController, "tickLabel", tickLabel);
         setField(viewController, "statusDashboardController", dashboardController);
 

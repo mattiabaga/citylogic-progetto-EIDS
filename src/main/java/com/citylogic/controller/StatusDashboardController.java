@@ -4,6 +4,7 @@ package com.citylogic.controller;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import com.citylogic.model.core.policies.PolicyType;
 
 /**
  * Controller della dashboard delle metriche (status-dashboard.fxml).
@@ -30,6 +31,9 @@ public class StatusDashboardController {
     private Label pollutionLabel;
 
     @FXML
+    private Label policyLabel;
+
+    @FXML
     private Label tickLabel;
 
     /** Aggiorna tutte le metriche mostrate, compreso il tick. */
@@ -44,6 +48,13 @@ public class StatusDashboardController {
 
         // Evidenzia il budget negativo (il colore è definito in style.css).
         budgetLabel.pseudoClassStateChanged(NEGATIVE, budget < 0);
+    }
+
+    public void updatePolicy(PolicyType policyType) {
+        if (policyType == null) {
+            throw new IllegalArgumentException("PolicyType cannot be null");
+        }
+        policyLabel.setText(policyType.toString());
     }
 
     /** Aggiorna solo il tick (es. dopo "+1 tick", prima che arrivino le nuove metriche). */

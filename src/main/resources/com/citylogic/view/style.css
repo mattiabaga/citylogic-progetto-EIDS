@@ -104,6 +104,14 @@
     -fx-text-fill: #1f2933;
 }
 
+.policy-stat {
+    -fx-min-width: 160;
+}
+
+.policy-value {
+    -fx-font-size: 13px;
+}
+
 /* --- Griglia della città --- */
 .grid-holder {
     -fx-background-color: #f4f5f7;
