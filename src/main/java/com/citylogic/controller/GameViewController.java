@@ -43,6 +43,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -57,6 +58,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Collections;
+import java.util.Map;
 
 /**
  * Controller della schermata di gioco (game-view.fxml).
@@ -108,6 +111,11 @@ public class GameViewController implements Observer {
     @FXML private Label buildHint;
     @FXML private LineChart<Number, Number> metricsChart;
 
+    // ----- Pannello informativo degli edifici -----
+    @FXML private VBox buildingInfoPanel;
+    @FXML private VBox buildingInfoContent;
+    @FXML private Label buildingInfoTitle;
+
     // ----- Barra inferiore -----
     @FXML private ToggleButton buildToggle;
     @FXML private ToggleButton chartsToggle;
@@ -137,6 +145,14 @@ public class GameViewController implements Observer {
 
     private GameController gameController;
     private String gameName;
+
+    /**Informazioni necessarie al pannello informativo contestuale */
+    private Map<String, String> selectedBuildingInformation =
+        Collections.emptyMap();
+
+    /**Ultima posizione a cui si riferisce il pannello informativo contestuale */
+    private int selectedBuildingX = -1;
+    private int selectedBuildingY = -1;
 
     /*Chiamato dal MainMenuController per collegare il gameController e un observer alla classe*/
     public void setGameController(GameController gameController) {
@@ -168,8 +184,42 @@ public class GameViewController implements Observer {
     @Override   /*Override per l'observer */
     public void update(City city) {
         Runnable updateUI = () -> {
+
+            // Aggiorna sempre la griglia.
             refreshGrid(city);
 
+            // Aggiorna il pannello informativo solo se è stato
+            // inizializzato tramite caricamento dell'FXML.
+            if (buildingInfoPanel != null
+                    && buildingInfoContent != null
+                    && buildingInfoTitle != null
+                    && buildingInfoPanel.isVisible()
+                    && selectedBuildingX >= 0
+                    && selectedBuildingY >= 0) {
+
+                CityGrid modelGrid = city.getCityGrid();
+
+                if (selectedBuildingX >= modelGrid.getWidth()
+                        || selectedBuildingY >= modelGrid.getHeight()) {
+
+                    closeBuildingInfoPanel();
+
+                } else {
+
+                    Building building = modelGrid
+                            .getCell(selectedBuildingX, selectedBuildingY)
+                            .getBuilding();
+
+                    if (building == null) {
+                        closeBuildingInfoPanel();
+                    } else {
+                        showBuildingInformation(building);
+                    }
+                }
+            }
+
+            // La Dashboard deve essere aggiornata indipendentemente
+            // dalla presenza del pannello informativo.
             showStatus(
                     city.getBudget(),
                     city.getCityState().getPopulation(),
@@ -259,6 +309,44 @@ public class GameViewController implements Observer {
 
         drawCellIcon(buildingIcons[x][y], visualCell, modelGrid, x, y, building);
         visualCell.requestLayout();
+    }
+
+    /**
+    * Visualizza le informazioni dell'edificio selezionato.
+    */
+   private void showBuildingInformation(Building building) {
+
+        buildingInfoContent.getChildren().clear();
+
+        if (building == null) {
+            closeBuildingInfoPanel();
+            return;
+        }
+
+        selectedBuildingInformation = building.getInformation();
+
+        buildingInfoTitle.setText("Edificio: " + building.getId());
+
+        for (Map.Entry<String, String> entry
+                : selectedBuildingInformation.entrySet()) {
+
+            HBox row = new HBox(10);
+            row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+            Label name = new Label(entry.getKey());
+            name.getStyleClass().add("info-label");
+            name.setWrapText(true);
+
+            Label value = new Label(entry.getValue());
+            value.getStyleClass().add("info-value");
+            value.setWrapText(true);
+
+            row.getChildren().addAll(name, value);
+            buildingInfoContent.getChildren().add(row);
+        }
+
+        buildingInfoPanel.setManaged(true);
+        buildingInfoPanel.setVisible(true);
     }
 
     private void drawCellIcon(
@@ -489,6 +577,25 @@ public class GameViewController implements Observer {
         // Le caselle si ridimensionano quando cambia lo spazio disponibile
         gridHolder.widthProperty().addListener((obs, oldV, newV) -> resizeCells());
         gridHolder.heightProperty().addListener((obs, oldV, newV) -> resizeCells());
+    }
+
+    @FXML
+    private void closeBuildingInfoPanel() {
+
+        buildingInfoPanel.setVisible(false);
+        buildingInfoPanel.setManaged(false);
+
+        buildingInfoContent.getChildren().clear();
+
+        selectedBuildingInformation = Collections.emptyMap();
+
+        selectedBuildingX = -1;
+        selectedBuildingY = -1;
+
+        if (selectedCell != null) {
+            selectedCell.getStyleClass().remove("selected");
+            selectedCell = null;
+        }
     }
 
     private void createSettingsMenu() {
@@ -768,31 +875,53 @@ public class GameViewController implements Observer {
 
     /** Gestisce il clic su una casella: la evidenzia e delega la costruzione al GameController. */
     private void onCellClicked(int x, int y) {
-     clearErrorFeedback();
+        clearErrorFeedback();
 
-     if (selectedCell != null) {
-         selectedCell.getStyleClass().remove("selected");
-     }
-     selectedCell = cells[x][y];
-     selectedCell.getStyleClass().add("selected");
+        if (selectedCell != null) {
+            selectedCell.getStyleClass().remove("selected");
+        }
 
-     BuildingType selectedType = getSelectedBuildingType();
-     if (selectedType == null) {
-         return;
-     }
+        selectedCell = cells[x][y];
+        selectedCell.getStyleClass().add("selected");
 
-     if (gameController == null) {
-         showBuildError("Partita non inizializzata.", cells[x][y]);
-         return;
-     }
+        BuildingType selectedType = getSelectedBuildingType();
 
-     try {
-         gameController.buildBuilding(selectedType, x, y);
-         buildHint.setText(getDisplayName(selectedType) + " → casella (" + x + ", " + y + ")");
-     } catch (RuntimeException e) {
-         showBuildError(e.getMessage(), cells[x][y]);
-     }
- }
+        if (gameController == null) {
+            return;
+        }
+
+        // Nessun edificio selezionato dal menu: visualizza quello presente nella cella.
+        if (selectedType == null) {
+
+            Building building = gameController.getCity()
+                    .getCityGrid()
+                    .getCell(x, y)
+                    .getBuilding();
+
+            if (building == null) {
+                closeBuildingInfoPanel();
+                return;
+            }
+
+            selectedBuildingX = x;
+            selectedBuildingY = y;
+
+            showBuildingInformation(building);
+            return;
+        }
+
+        // È stata selezionata una costruzione: chiude il pannello informativo.
+        closeBuildingInfoPanel();
+
+        try {
+            gameController.buildBuilding(selectedType, x, y);
+            buildHint.setText(
+                    getDisplayName(selectedType) + " → casella (" + x + ", " + y + ")"
+            );
+        } catch (RuntimeException e) {
+            showBuildError(e.getMessage(), cells[x][y]);
+        }
+    }
 
  private void showBuildError(String message, Pane cell) {
      if (!buildHint.getStyleClass().contains("hint-error")) {
@@ -867,6 +996,7 @@ public class GameViewController implements Observer {
     public void clearBuildingSelection() {
         clearErrorFeedback();
         buildingGroup.selectToggle(null);
+        closeBuildingInfoPanel();   
     }
 
     /** Pulsante "Costruisci": apre/chiude il relativo menù. */

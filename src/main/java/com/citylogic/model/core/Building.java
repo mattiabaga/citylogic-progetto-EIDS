@@ -1,4 +1,7 @@
 package com.citylogic.model.core;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public abstract class Building {
     private String id;
@@ -33,6 +36,17 @@ public abstract class Building {
 
     public double getPollutionProduced(){
         return pollutionProduced;
+    }
+
+    public Map<String, String> getInformation() {
+        Map<String, String> information = new LinkedHashMap<>();
+
+        information.put("ID", id);
+        information.put("Costo", cost + " crediti");
+        information.put("Manutenzione", maintenance + " crediti/tick");
+        information.put("Inquinamento prodotto", String.valueOf(pollutionProduced));
+
+        return Collections.unmodifiableMap(information);
     }
 
      //da sistemare

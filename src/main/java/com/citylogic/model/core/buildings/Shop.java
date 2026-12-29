@@ -2,6 +2,9 @@ package com.citylogic.model.core.buildings;
 
 import com.citylogic.model.core.Building;
 import com.citylogic.model.core.City;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class Shop extends Building {
     private double incomeBonus;
@@ -17,6 +20,16 @@ public class Shop extends Building {
 
     public double getIncomeBonus(){
         return incomeBonus;
+    }
+
+    @Override
+    public Map<String, String> getInformation() {
+        Map<String, String> information =
+                new LinkedHashMap<>(super.getInformation());
+
+        information.put("Bonus ricavi", String.valueOf(incomeBonus));
+
+        return Collections.unmodifiableMap(information);
     }
     @Override
     public void onTick(City city) {
