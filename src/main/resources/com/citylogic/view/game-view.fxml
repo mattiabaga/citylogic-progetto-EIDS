@@ -10,15 +10,15 @@
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <!--
     Schermata di gioco di CityLogic.
-    - in alto:  barra degli status (metriche della città) e, a destra,
-                i controlli per l'avanzamento del tempo (tick)
-    - al centro: griglia 20x20 a caselle quadrate (costruita dal controller)
-    - in basso: pulsanti che aprono il menù di costruzione e quello dei grafici
+    - in alto:  barra degli status (metriche della città) e controlli tick
+    - al centro: griglia 20x20, pannelli a comparsa e toast notifiche policy
+    - in basso: pulsanti che aprono i menù di costruzione, policy e grafici
 -->
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.citylogic.controller.GameViewController"
@@ -28,44 +28,73 @@
     <!-- ===== Barra degli status ===== -->
     <top>
         <HBox styleClass="status-bar" alignment="CENTER_LEFT" spacing="8">
-            <!-- Dashboard delle metriche (budget, popolazione, felicità, tick):
-                 componente separato con il proprio controller, StatusDashboardController.
-                 Occupa tutto lo spazio libero, così il tick finisce accanto ai pulsanti. -->
             <fx:include fx:id="statusDashboard" source="status-dashboard.fxml"
                         HBox.hgrow="ALWAYS"/>
 
-            <!-- ===== Avanzamento del tempo ===== -->
             <HBox styleClass="time-controls" alignment="CENTER_RIGHT" spacing="8">
                 <Button text="+1 tick" onAction="#onNextTick" styleClass="tick-button"/>
-                <!-- Apre la finestra per avanzare di N tick o fino al tick N -->
                 <Button text="Avanza…" onAction="#onOpenAdvanceDialog" styleClass="tick-button"/>
             </HBox>
         </HBox>
     </top>
 
-    <!-- ===== Area centrale: griglia + pannelli a comparsa ===== -->
+    <!-- ===== Area centrale: griglia + pannelli a comparsa + notifiche ===== -->
     <center>
         <StackPane>
-            <!-- Contenitore della griglia: il controller ridimensiona le caselle
-                 in base allo spazio disponibile, così restano sempre quadrate -->
             <StackPane fx:id="gridHolder" styleClass="grid-holder">
                 <GridPane fx:id="cityGrid" styleClass="city-grid"/>
             </StackPane>
 
-            <!-- Menù di costruzione (nascosto finché non si preme "Costruisci") -->
+            <!-- Toast/banner di notifica per cambiamenti ed errori delle Policy -->
+            <VBox fx:id="policyNotificationBanner" styleClass="policy-notification" spacing="4"
+                  visible="false" managed="false"
+                  StackPane.alignment="TOP_RIGHT"
+                  maxWidth="360" maxHeight="-Infinity">
+                <StackPane.margin><Insets top="12" right="12"/></StackPane.margin>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label fx:id="policyNotificationTitle" styleClass="policy-notification-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="×" onAction="#onDismissPolicyNotification"
+                            styleClass="policy-notification-close"/>
+                </HBox>
+                <Label fx:id="policyNotificationMessage" styleClass="policy-notification-message" wrapText="true"/>
+                <Label fx:id="policyNotificationEffect" styleClass="policy-notification-effect" wrapText="true"/>
+            </VBox>
+
+            <!-- Menù di costruzione -->
             <VBox fx:id="buildPanel" styleClass="overlay-panel" spacing="10"
                   visible="false" managed="false"
                   StackPane.alignment="BOTTOM_CENTER"
                   maxWidth="560" maxHeight="-Infinity">
                 <StackPane.margin><Insets bottom="12"/></StackPane.margin>
                 <Label text="Costruisci" styleClass="panel-title"/>
-                <!-- I pulsanti degli edifici vengono creati dal controller -->
                 <FlowPane fx:id="buildingButtons" hgap="8" vgap="8"/>
                 <Label fx:id="buildHint" text="Seleziona un edificio, poi clicca una casella."
                        styleClass="panel-hint" wrapText="true"/>
             </VBox>
 
-            <!-- Menù dei grafici (nascosto finché non si preme "Grafici") -->
+            <!-- Pannello Policy Urbane -->
+            <VBox fx:id="policyPanel" styleClass="overlay-panel" spacing="10"
+                  visible="false" managed="false"
+                  StackPane.alignment="BOTTOM_CENTER"
+                  maxWidth="560" maxHeight="-Infinity">
+                <StackPane.margin><Insets bottom="12"/></StackPane.margin>
+                <Label text="Policy Urbane" styleClass="panel-title"/>
+                <VBox styleClass="policy-active-box" spacing="2">
+                    <Label text="Policy attiva" styleClass="stat-name"/>
+                    <Label fx:id="activePolicyLabel" text="Nessuna policy attiva"
+                           styleClass="policy-active-name"/>
+                    <Label fx:id="activePolicyEffectsLabel"
+                           text="Seleziona una policy per visualizzarne gli effetti."
+                           styleClass="panel-hint" wrapText="true"/>
+                </VBox>
+                <FlowPane fx:id="policyButtons" hgap="8" vgap="8"/>
+                <Label fx:id="policyHint"
+                       text="Scegli una policy urbana da attivare o modificare."
+                       styleClass="panel-hint" wrapText="true"/>
+            </VBox>
+
+            <!-- Menù dei grafici -->
             <VBox fx:id="chartsPanel" styleClass="overlay-panel" spacing="8"
                   visible="false" managed="false"
                   StackPane.alignment="BOTTOM_CENTER"
@@ -88,6 +117,8 @@
         <HBox styleClass="bottom-bar" alignment="CENTER" spacing="12">
             <ToggleButton fx:id="buildToggle" text="Costruisci"
                           onAction="#onToggleBuildMenu" styleClass="bar-button"/>
+            <ToggleButton fx:id="policyToggle" text="Policy"
+                          onAction="#onTogglePolicyMenu" styleClass="bar-button"/>
             <ToggleButton fx:id="chartsToggle" text="Grafici"
                           onAction="#onToggleChartsMenu" styleClass="bar-button"/>
         </HBox>

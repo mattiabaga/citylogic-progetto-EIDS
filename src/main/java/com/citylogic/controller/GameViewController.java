@@ -4,24 +4,31 @@ import com.citylogic.model.GameController;
 import com.citylogic.model.core.Building;
 import com.citylogic.model.core.City;
 import com.citylogic.model.core.CityGrid;
-import com.citylogic.model.core.buildings.House;
+import com.citylogic.model.core.PolicyStrategy;
 import com.citylogic.model.core.buildings.FactoryBuilding;
+import com.citylogic.model.core.buildings.House;
 import com.citylogic.model.core.buildings.Park;
 import com.citylogic.model.core.buildings.PowerPlant;
 import com.citylogic.model.core.buildings.Road;
 import com.citylogic.model.core.buildings.Shop;
+import com.citylogic.model.core.policies.GreenPolicy;
+import com.citylogic.model.core.policies.IndustrialExpansionPolicy;
 import com.citylogic.model.infrastructure.BuildingType;
+import com.citylogic.model.observer.EventSystem;
 import com.citylogic.model.observer.Observer;
 
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Bounds;
 import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.chart.LineChart;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
@@ -38,9 +45,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-
+import javafx.util.Duration;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -77,6 +85,10 @@ public class GameViewController implements Observer {
     private static final String DEFAULT_BUILD_HINT =
             "Seleziona un edificio, poi clicca una casella.";
 
+    /** Testo guida mostrato nel pannello delle Policy quando nessuna policy è attiva. */
+    private static final String DEFAULT_POLICY_HINT =
+            "Scegli una policy urbana da attivare o modificare.";
+
     // ----- Barra degli status -----
     // Controller della dashboard inclusa con <fx:include fx:id="statusDashboard">:
     // JavaFX lo inietta automaticamente (nome = fx:id + "Controller")
@@ -97,17 +109,34 @@ public class GameViewController implements Observer {
     @FXML private ToggleButton buildToggle;
     @FXML private ToggleButton chartsToggle;
 
+    // ----- Pannello e notifiche Policy -----
+    @FXML private VBox policyPanel;
+    @FXML private Label activePolicyLabel;
+    @FXML private Label activePolicyEffectsLabel;
+    @FXML private FlowPane policyButtons;
+    @FXML private Label policyHint;
+    @FXML private ToggleButton policyToggle;
+    @FXML private VBox policyNotificationBanner;
+    @FXML private Label policyNotificationTitle;
+    @FXML private Label policyNotificationMessage;
+    @FXML private Label policyNotificationEffect;
+
     /** Matrice delle caselle grafiche, indicizzata come cells[x][y]. */
     private final Pane[][] cells = new Pane[GRID_SIZE][GRID_SIZE];
 
     /** Gruppo dei pulsanti edificio: al massimo uno selezionato alla volta. */
     private final ToggleGroup buildingGroup = new ToggleGroup();
 
+    /** Observer dedicato alle notifiche di attivazione e cambio delle Policy. */
+    private final EventSystem policyEventSystem = new EventSystem();
+
+    /** Timer per la chiusura automatica del banner di notifica Policy. */
+    private PauseTransition policyNotificationTimer;
+
     /** Casella evidenziata dall'ultimo clic (null se nessuna). */
     private Pane selectedCell;
     /** Casella evidenziata per un errore di costruzione (null se nessuna). */
     private Pane errorCell;
-
 
     /** Ultima posizione del mouse durante lo spostamento della mappa. */
     private double panLastX;
@@ -136,6 +165,8 @@ public class GameViewController implements Observer {
     public void update(City city) {
         Runnable updateUI = () -> {
             refreshGrid(city);
+            refreshPolicyStatus(city);
+            policyEventSystem.update(city);
 
             showStatus(
                     city.getBudget(),
@@ -152,10 +183,6 @@ public class GameViewController implements Observer {
         }
     }
 
-    /**
-     * Aggiorna la rappresentazione grafica della griglia in base allo stato
-     * corrente della città, evidenziando le case in base alla loro copertura energetica.
-     */
     /**
      * Aggiorna la rappresentazione grafica della griglia leggendo esclusivamente
      * lo stato corrente delle celle dal Model (CityGrid).
@@ -223,6 +250,8 @@ public class GameViewController implements Observer {
     private void initialize() {
         createGrid();
         createBuildingButtons();
+        createPolicyButtons();
+        setupPolicyNotifications();
         setupMapNavigation();
         // F11: passa da finestra a schermo intero e viceversa.
         // La scena esiste solo dopo che la vista è stata inserita nella finestra,
@@ -414,56 +443,56 @@ public class GameViewController implements Observer {
 
     /** Gestisce il clic su una casella: la evidenzia e delega la costruzione al GameController. */
     private void onCellClicked(int x, int y) {
-     clearErrorFeedback();
+        clearErrorFeedback();
 
-     if (selectedCell != null) {
-         selectedCell.getStyleClass().remove("selected");
-     }
-     selectedCell = cells[x][y];
-     selectedCell.getStyleClass().add("selected");
+        if (selectedCell != null) {
+            selectedCell.getStyleClass().remove("selected");
+        }
+        selectedCell = cells[x][y];
+        selectedCell.getStyleClass().add("selected");
 
-     BuildingType selectedType = getSelectedBuildingType();
-     if (selectedType == null) {
-         return;
-     }
+        BuildingType selectedType = getSelectedBuildingType();
+        if (selectedType == null) {
+            return;
+        }
 
-     if (gameController == null) {
-         showBuildError("Partita non inizializzata.", cells[x][y]);
-         return;
-     }
+        if (gameController == null) {
+            showBuildError("Partita non inizializzata.", cells[x][y]);
+            return;
+        }
 
-     try {
-         gameController.buildBuilding(selectedType, x, y);
-         buildHint.setText(getDisplayName(selectedType) + " → casella (" + x + ", " + y + ")");
-     } catch (RuntimeException e) {
-         showBuildError(e.getMessage(), cells[x][y]);
-     }
- }
+        try {
+            gameController.buildBuilding(selectedType, x, y);
+            buildHint.setText(getDisplayName(selectedType) + " → casella (" + x + ", " + y + ")");
+        } catch (RuntimeException e) {
+            showBuildError(e.getMessage(), cells[x][y]);
+        }
+    }
 
- private void showBuildError(String message, Pane cell) {
-     if (!buildHint.getStyleClass().contains("hint-error")) {
-         buildHint.getStyleClass().add("hint-error");
-     }
-     buildHint.setText(message);
+    private void showBuildError(String message, Pane cell) {
+        if (!buildHint.getStyleClass().contains("hint-error")) {
+            buildHint.getStyleClass().add("hint-error");
+        }
+        buildHint.setText(message);
 
-     if (cell != null) {
-         errorCell = cell;
-         if (!errorCell.getStyleClass().contains("cell-error")) {
-             errorCell.getStyleClass().add("cell-error");
-         }
-     }
- }
+        if (cell != null) {
+            errorCell = cell;
+            if (!errorCell.getStyleClass().contains("cell-error")) {
+                errorCell.getStyleClass().add("cell-error");
+            }
+        }
+    }
 
- private void clearErrorFeedback() {
-     buildHint.getStyleClass().remove("hint-error");
-     if (errorCell != null) {
-         errorCell.getStyleClass().remove("cell-error");
-         errorCell = null;
-     }
- }
+    private void clearErrorFeedback() {
+        buildHint.getStyleClass().remove("hint-error");
+        if (errorCell != null) {
+            errorCell.getStyleClass().remove("cell-error");
+            errorCell = null;
+        }
+    }
 
     // =====================================================================
-    // Menù di costruzione e grafici
+    // Menù di costruzione, policy e grafici
     // =====================================================================
 
     /** Crea un pulsante per ogni tipo di edificio/infrastruttura nel menù di costruzione. */
@@ -531,14 +560,170 @@ public class GameViewController implements Observer {
         showPanel(chartsToggle.isSelected() ? chartsPanel : null);
     }
 
+    // =====================================================================
+    // Policy Urbane e notifiche
+    // =====================================================================
+
+    private void setupPolicyNotifications() {
+        policyEventSystem.setOnPolicyNotification(this::showPolicyNotification);
+        policyNotificationTimer = new PauseTransition(Duration.seconds(5));
+        policyNotificationTimer.setOnFinished(event -> onDismissPolicyNotification());
+    }
+
+    private void createPolicyButtons() {
+        if (policyButtons == null) {
+            return;
+        }
+        policyButtons.getChildren().clear();
+
+        List<PolicyStrategy> availablePolicies = List.of(
+                new GreenPolicy(),
+                new IndustrialExpansionPolicy()
+        );
+
+        for (PolicyStrategy policy : availablePolicies) {
+            Button button = new Button(policy.getDisplayName());
+            button.setUserData(policy);
+            button.getStyleClass().add("building-button");
+            button.setOnAction(event -> applyPolicyFromUi(policy));
+            policyButtons.getChildren().add(button);
+        }
+    }
+
+    private void applyPolicyFromUi(PolicyStrategy policy) {
+        if (policyHint != null) {
+            policyHint.getStyleClass().remove("hint-error");
+        }
+
+        if (gameController == null) {
+            showPolicyError("Partita non inizializzata.");
+            return;
+        }
+
+        try {
+            gameController.setPolicy(policy);
+            if (policyHint != null) {
+                policyHint.setText("Policy applicata: " + policy.getDisplayName() + ".");
+            }
+        } catch (RuntimeException e) {
+            showPolicyError("Impossibile applicare la policy: " + e.getMessage());
+        }
+    }
+
+    private void refreshPolicyStatus(City city) {
+        if (activePolicyLabel == null || activePolicyEffectsLabel == null) {
+            return;
+        }
+
+        PolicyStrategy current = city.getPolicyManager() != null
+                ? city.getPolicyManager().getPolicy()
+                : null;
+
+        if (current == null) {
+            activePolicyLabel.setText("Nessuna policy attiva");
+            activePolicyEffectsLabel.setText("Seleziona una policy per visualizzarne gli effetti.");
+        } else {
+            activePolicyLabel.setText(current.getDisplayName());
+            activePolicyEffectsLabel.setText(current.getEffectDescription());
+        }
+
+        if (policyButtons != null) {
+            for (Node node : policyButtons.getChildren()) {
+                node.getStyleClass().remove("policy-button-active");
+                if (current != null && node.getUserData() instanceof PolicyStrategy btnPolicy
+                        && btnPolicy.getClass() == current.getClass()) {
+                    node.getStyleClass().add("policy-button-active");
+                }
+            }
+        }
+    }
+
+    private void showPolicyNotification(EventSystem.PolicyNotification notification) {
+        if (policyNotificationBanner == null) {
+            return;
+        }
+
+        policyNotificationBanner.getStyleClass().remove("policy-notification-error");
+        policyNotificationTitle.setText("Aggiornamento Policy • Tick " + notification.tick());
+        policyNotificationMessage.setText(notification.message());
+
+        String effect = notification.effectDescription();
+        boolean hasEffect = effect != null && !effect.isBlank();
+        policyNotificationEffect.setText(hasEffect ? effect : "");
+        policyNotificationEffect.setVisible(hasEffect);
+        policyNotificationEffect.setManaged(hasEffect);
+
+        setPanelVisible(policyNotificationBanner, true);
+        restartNotificationTimer();
+    }
+
+    private void showPolicyError(String message) {
+        if (policyHint != null) {
+            if (!policyHint.getStyleClass().contains("hint-error")) {
+                policyHint.getStyleClass().add("hint-error");
+            }
+            policyHint.setText(message);
+        }
+
+        if (policyNotificationBanner != null) {
+            if (!policyNotificationBanner.getStyleClass().contains("policy-notification-error")) {
+                policyNotificationBanner.getStyleClass().add("policy-notification-error");
+            }
+            policyNotificationTitle.setText("Errore Policy");
+            policyNotificationMessage.setText(message);
+            policyNotificationEffect.setText("");
+            policyNotificationEffect.setVisible(false);
+            policyNotificationEffect.setManaged(false);
+
+            setPanelVisible(policyNotificationBanner, true);
+            restartNotificationTimer();
+        }
+    }
+
+    private void restartNotificationTimer() {
+        if (policyNotificationTimer != null) {
+            policyNotificationTimer.playFromStart();
+        }
+    }
+
+    @FXML
+    private void onDismissPolicyNotification() {
+        if (policyNotificationTimer != null) {
+            policyNotificationTimer.stop();
+        }
+        if (policyNotificationBanner != null) {
+            setPanelVisible(policyNotificationBanner, false);
+        }
+    }
+
+    /** Pulsante "Policy": apre/chiude il pannello delle Policy Urbane. */
+    @FXML
+    private void onTogglePolicyMenu() {
+        boolean open = policyToggle.isSelected();
+        showPanel(open ? policyPanel : null);
+        if (open && policyHint != null) {
+            policyHint.getStyleClass().remove("hint-error");
+            if (gameController != null && (gameController.getCity().getPolicyManager() == null
+                    || gameController.getCity().getPolicyManager().getPolicy() == null)) {
+                policyHint.setText(DEFAULT_POLICY_HINT);
+            }
+        }
+    }
+
     /**
      * Mostra al massimo un pannello alla volta: quello passato
      * (null = chiudi tutto) e allinea lo stato dei pulsanti in basso.
      */
     private void showPanel(VBox panel) {
         setPanelVisible(buildPanel, panel == buildPanel);
+        if (policyPanel != null) {
+            setPanelVisible(policyPanel, panel == policyPanel);
+        }
         setPanelVisible(chartsPanel, panel == chartsPanel);
         buildToggle.setSelected(panel == buildPanel);
+        if (policyToggle != null) {
+            policyToggle.setSelected(panel == policyPanel);
+        }
         chartsToggle.setSelected(panel == chartsPanel);
     }
 
