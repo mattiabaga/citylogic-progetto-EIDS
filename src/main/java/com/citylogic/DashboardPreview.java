@@ -17,6 +17,7 @@ public class DashboardPreview extends Application {
     private double budget = 12500;
     private int population = 840;
     private double happiness = 74.5;
+    private double pollution = 32.0;
     private long tick = 18;
 
     @Override
@@ -35,6 +36,7 @@ public class DashboardPreview extends Application {
             tick++;
             population += 10;
             happiness += 0.5;
+            pollution += 0.3;
 
             refreshDashboard(controller);
         });
@@ -56,7 +58,7 @@ public class DashboardPreview extends Application {
 
     private void refreshDashboard(StatusDashboardController controller) {
         controller.updateMetrics(
-                budget, population, happiness, tick
+                budget, population, happiness, pollution, tick
         );
     }
 

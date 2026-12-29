@@ -15,7 +15,18 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class BuildingFactory {
 
-    private final AtomicInteger counter = new AtomicInteger(1);
+    private final AtomicInteger counter;
+
+    public BuildingFactory() {
+        this(1);
+    }
+
+    public BuildingFactory(int firstIndex) {
+        if (firstIndex < 1) {
+            throw new IllegalArgumentException("First building index must be positive");
+        }
+        counter = new AtomicInteger(firstIndex);
+    }
 
     public Building create(BuildingType type) {
         if (type == null) {
