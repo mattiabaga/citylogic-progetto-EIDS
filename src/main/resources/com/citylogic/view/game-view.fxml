@@ -101,6 +101,34 @@
                 </HBox>
             </VBox>
 
+            <!-- Pannello contestuale di dettaglio e rimozione edificio (AC 1 - AC 3) -->
+            <VBox fx:id="buildingDetailPanel" styleClass="overlay-panel" spacing="10"
+                  visible="false" managed="false"
+                  StackPane.alignment="BOTTOM_CENTER"
+                  maxWidth="460" maxHeight="-Infinity">
+                <StackPane.margin><Insets bottom="12"/></StackPane.margin>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label fx:id="buildingDetailTitle" text="Dettagli edificio"
+                           styleClass="panel-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="×" onAction="#onCloseBuildingDetail"
+                            styleClass="policy-notification-close"/>
+                </HBox>
+                <VBox styleClass="policy-active-box" spacing="4">
+                    <Label fx:id="buildingDetailSubtitle" styleClass="stat-name"/>
+                    <Label fx:id="buildingDetailStats" styleClass="building-detail-stats"
+                           wrapText="true"/>
+                    <Label fx:id="buildingDetailRefund" styleClass="building-detail-refund"/>
+                </VBox>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label fx:id="buildingDetailHint" styleClass="panel-hint" wrapText="true"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="removeBuildingButton" text="Rimuovi"
+                            onAction="#onRemoveSelectedBuilding"
+                            styleClass="danger-button"/>
+                </HBox>
+            </VBox>
+
             <!-- Menù dei grafici -->
             <VBox fx:id="chartsPanel" styleClass="overlay-panel" spacing="8"
                   visible="false" managed="false"

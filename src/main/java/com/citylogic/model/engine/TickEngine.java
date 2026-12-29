@@ -58,4 +58,21 @@ public class TickEngine {
         //applicazione atomica degli effetti
         city.applyTickResults(population, happiness, pollution, energy, income);
     }
+    /*
+    Ricalcola immediatamente inquinamento statico e popolazione massima
+    sostenibile dopo la rimozione di un edificio, senza far avanzare il tick
+    né riapplicare gli effetti periodici della policy su felicità o ricavi.
+    */
+    public void recalculateMetricsAfterRemoval() {
+     GridSnapshot snapshot = gridAnalyzer.analyze(city.getCityGrid());
+     CityState state = city.getCityState();
+
+     double pollution = pollutionCalculator.calculate(snapshot);
+     int population = Math.min(state.getPopulation(), snapshot.getActiveHouseCapacity());
+
+     if (Double.compare(state.getPollution(), pollution) != 0
+             || state.getPopulation() != population) {
+         city.updateMetricsSnapshot(population, pollution);
+     }
+    }
 }

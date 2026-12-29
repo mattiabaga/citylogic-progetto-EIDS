@@ -376,3 +376,28 @@
     -fx-font-size: 13px;
     -fx-padding: 6 12;
 }
+/* --- Pannello contestuale dettagli e rimozione edificio --- */
+.building-detail-stats {
+    -fx-font-size: 13px;
+    -fx-text-fill: #1f2933;
+}
+
+.building-detail-refund {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #15803d;
+}
+
+.danger-button {
+    -fx-background-color: #dc2626;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 7 16;
+    -fx-cursor: hand;
+}
+
+.danger-button:hover {
+    -fx-background-color: #b91c1c;
+}

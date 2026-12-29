@@ -53,6 +53,7 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
+import java.util.Locale;
 
 /**
  * Controller della schermata di gioco (game-view.fxml).
@@ -125,6 +126,19 @@ public class GameViewController implements Observer {
     @FXML private Label policyNotificationMessage;
     @FXML private Label policyNotificationEffect;
 
+    // ----- Pannello contestuale dettagli e rimozione edificio -----
+    @FXML private VBox buildingDetailPanel;
+    @FXML private Label buildingDetailTitle;
+    @FXML private Label buildingDetailSubtitle;
+    @FXML private Label buildingDetailStats;
+    @FXML private Label buildingDetailRefund;
+    @FXML private Label buildingDetailHint;
+    @FXML private Button removeBuildingButton;
+
+    /** Coordinate dell'edificio attualmente mostrato nel menu contestuale (-1 se nessuno). */
+    private int selectedBuildingX = -1;
+    private int selectedBuildingY = -1;
+
     /** Matrice delle caselle grafiche, indicizzata come cells[x][y]. */
     private final Pane[][] cells = new Pane[GRID_SIZE][GRID_SIZE];
 
@@ -169,6 +183,7 @@ public class GameViewController implements Observer {
     public void update(City city) {
         Runnable updateUI = () -> {
             refreshGrid(city);
+            refreshBuildingDetailPanel(city);
             refreshPolicyStatus(city);
             policyEventSystem.update(city);
 
@@ -275,6 +290,7 @@ public class GameViewController implements Observer {
                         event.consume();
                     } else if (event.getCode() == KeyCode.ESCAPE) {
                         clearBuildingSelection();
+                        hideBuildingDetailPanel();
                         event.consume();
                     }
                 });
@@ -445,20 +461,23 @@ public class GameViewController implements Observer {
         cityGrid.setTranslateY(Math.clamp(cityGrid.getTranslateY(), -maxY, maxY));
     }
 
-    /** Gestisce il clic su una casella: la evidenzia e delega la costruzione al GameController. */
+    /**
+     * Gestisce il clic su una casella:
+     * - con uno strumento di costruzione attivo tenta di edificare;
+     * - senza strumento attivo apre il pannello contestuale su cella occupata (AC 1)
+     *   oppure non apre alcun menu / chiude quello aperto su cella vuota (AC 3).
+     */
     private void onCellClicked(int x, int y) {
         clearErrorFeedback();
 
-        if (selectedCell != null) {
-            selectedCell.getStyleClass().remove("selected");
-        }
-        selectedCell = cells[x][y];
-        selectedCell.getStyleClass().add("selected");
-
         BuildingType selectedType = getSelectedBuildingType();
         if (selectedType == null) {
+            handleInspectCell(x, y);
             return;
         }
+
+        hideBuildingDetailPanel();
+        selectVisualCell(x, y);
 
         if (gameController == null) {
             showBuildError("Partita non inizializzata.", cells[x][y]);
@@ -473,11 +492,52 @@ public class GameViewController implements Observer {
         }
     }
 
-    private void showBuildError(String message, Pane cell) {
-        if (!buildHint.getStyleClass().contains("hint-error")) {
-            buildHint.getStyleClass().add("hint-error");
+    private void handleInspectCell(int x, int y) {
+        if (gameController == null) {
+            hideBuildingDetailPanel();
+            selectVisualCell(x, y);
+            return;
         }
-        buildHint.setText(message);
+
+        CityGrid modelGrid = gameController.getCity().getCityGrid();
+        if (!modelGrid.isInside(x, y)) {
+            hideBuildingDetailPanel();
+            return;
+        }
+
+        Building building = modelGrid.getCell(x, y).getBuilding();
+        if (building == null) {
+            hideBuildingDetailPanel();
+            selectVisualCell(x, y);
+            return;
+        }
+
+        selectVisualCell(x, y);
+        selectedBuildingX = x;
+        selectedBuildingY = y;
+        openBuildingDetailPanel(building, x, y);
+    }
+
+    private void selectVisualCell(int x, int y) {
+        clearSelectedVisualCell();
+        selectedCell = cells[x][y];
+        selectedCell.getStyleClass().add("selected");
+    }
+
+    private void clearSelectedVisualCell() {
+        if (selectedCell != null) {
+            selectedCell.getStyleClass().remove("selected");
+            selectedCell = null;
+        }
+    }
+
+    private void showBuildError(String message, Pane cell) {
+        if (buildHint != null) {
+            if (!buildHint.getStyleClass().contains("hint-error")) {
+                buildHint.getStyleClass().add("hint-error");
+            }
+            buildHint.setText(message);
+        }
 
         if (cell != null) {
             errorCell = cell;
@@ -488,7 +548,9 @@ public class GameViewController implements Observer {
     }
 
     private void clearErrorFeedback() {
-        buildHint.getStyleClass().remove("hint-error");
+        if (buildHint != null) {
+            buildHint.getStyleClass().remove("hint-error");
+        }
         if (errorCell != null) {
             errorCell.getStyleClass().remove("cell-error");
             errorCell = null;
@@ -565,6 +627,154 @@ public class GameViewController implements Observer {
     }
 
     // =====================================================================
+    // Menu contestuale dettagli e rimozione edificio
+    // =====================================================================
+
+    private void openBuildingDetailPanel(Building building, int x, int y) {
+        if (buildingDetailPanel == null) {
+            return;
+        }
+        populateBuildingDetailLabels(building, x, y);
+        if (buildingDetailHint != null) {
+            buildingDetailHint.getStyleClass().remove("hint-error");
+            buildingDetailHint.setText("Conferma per liberare la cella e incassare il rimborso.");
+        }
+        showPanel(buildingDetailPanel);
+    }
+
+    private void refreshBuildingDetailPanel(City city) {
+        if (buildingDetailPanel == null || !buildingDetailPanel.isVisible()
+                || selectedBuildingX < 0 || selectedBuildingY < 0) {
+            return;
+        }
+
+        CityGrid modelGrid = city.getCityGrid();
+        if (!modelGrid.isInside(selectedBuildingX, selectedBuildingY)) {
+            hideBuildingDetailPanel();
+            return;
+        }
+
+        Building building = modelGrid.getCell(selectedBuildingX, selectedBuildingY).getBuilding();
+        if (building == null) {
+            hideBuildingDetailPanel();
+            return;
+        }
+
+        populateBuildingDetailLabels(building, selectedBuildingX, selectedBuildingY);
+    }
+
+    private void populateBuildingDetailLabels(Building building, int x, int y) {
+        if (buildingDetailTitle != null) {
+            buildingDetailTitle.setText(City.getBuildingDisplayName(building));
+        }
+        if (buildingDetailSubtitle != null) {
+            buildingDetailSubtitle.setText(
+                    "ID: " + building.getId() + " • Posizione (" + x + ", " + y + ")");
+        }
+        if (buildingDetailStats != null) {
+            buildingDetailStats.setText(formatBuildingStats(building));
+        }
+        if (buildingDetailRefund != null) {
+            double refund = City.calculateDemolishRefund(building);
+            buildingDetailRefund.setText(
+                    "Rimborso demolizione (50%): +" + formatCredits(refund) + " crediti");
+        }
+    }
+
+    private String formatBuildingStats(Building building) {
+        StringBuilder details = new StringBuilder();
+        details.append("Costo: ").append(building.getCost())
+                .append(" crediti • Manutenzione: ").append(formatDecimal(building.getMaintenance()))
+                .append(" • Inquinamento: ").append(formatDecimal(building.getPollutionProduced()));
+
+        if (building instanceof House house) {
+            details.append("\nCapacità: ").append(house.getCapacity())
+                    .append(" abitanti • Energia: ")
+                    .append(house.hasEnergy() ? "Alimentata" : "Non alimentata");
+        } else if (building instanceof FactoryBuilding factory) {
+            details.append("\nLavoratori richiesti: ").append(factory.getWorkerNeeded())
+                    .append(" • Produzione: ").append(formatDecimal(factory.getProduction()));
+        } else if (building instanceof Shop shop) {
+            details.append("\nBonus ricavi: ").append(formatDecimal(shop.getIncomeBonus()));
+        } else if (building instanceof PowerPlant plant) {
+            details.append("\nEnergia prodotta: ").append(formatDecimal(plant.getEnergyProduced()))
+                    .append(" • Raggio copertura: ").append(plant.getEnergyRadius());
+        } else if (building instanceof Park park) {
+            details.append("\nRiduzione inquinamento: ")
+                    .append(formatDecimal(park.getPollutionReduction()));
+        }
+
+        return details.toString();
+    }
+
+    private static String formatDecimal(double value) {
+        return value == Math.floor(value)
+                ? String.valueOf((long) value)
+                : String.format(Locale.ROOT, "%.1f", value);
+    }
+
+    private static String formatCredits(double value) {
+        return value == Math.floor(value)
+                ? String.valueOf((long) value)
+                : String.format(Locale.ROOT, "%.2f", value);
+    }
+
+    @FXML
+    private void onRemoveSelectedBuilding() {
+        if (selectedBuildingX < 0 || selectedBuildingY < 0) {
+            hideBuildingDetailPanel();
+            return;
+        }
+
+        if (gameController == null) {
+            showBuildingDetailError("Partita non inizializzata.");
+            return;
+        }
+
+        int x = selectedBuildingX;
+        int y = selectedBuildingY;
+
+        try {
+            gameController.removeBuilding(x, y);
+            hideBuildingDetailPanel();
+            clearSelectedVisualCell();
+        } catch (RuntimeException e) {
+            showBuildingDetailError("Impossibile rimuovere: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onCloseBuildingDetail() {
+        hideBuildingDetailPanel();
+        clearSelectedVisualCell();
+    }
+
+    private void hideBuildingDetailPanel() {
+        if (buildingDetailPanel != null) {
+            setPanelVisible(buildingDetailPanel, false);
+        }
+        resetBuildingDetailSelection();
+    }
+
+    private void resetBuildingDetailSelection() {
+        selectedBuildingX = -1;
+        selectedBuildingY = -1;
+        if (buildingDetailHint != null) {
+            buildingDetailHint.getStyleClass().remove("hint-error");
+            buildingDetailHint.setText("");
+        }
+    }
+
+    private void showBuildingDetailError(String message) {
+        if (buildingDetailHint != null) {
+            if (!buildingDetailHint.getStyleClass().contains("hint-error")) {
+                buildingDetailHint.getStyleClass().add("hint-error");
+            }
+            buildingDetailHint.setText(message);
+        }
+    }
+
+    // =====================================================================
     // Policy Urbane e notifiche
     // =====================================================================
 
@@ -616,6 +826,7 @@ public class GameViewController implements Observer {
             showPolicyError("Impossibile applicare la policy: " + e.getMessage());
         }
     }
+
     @FXML
     private void onDeactivatePolicy() {
         if (policyHint != null) {
@@ -750,6 +961,12 @@ public class GameViewController implements Observer {
             setPanelVisible(policyPanel, panel == policyPanel);
         }
         setPanelVisible(chartsPanel, panel == chartsPanel);
+        if (buildingDetailPanel != null) {
+            setPanelVisible(buildingDetailPanel, panel == buildingDetailPanel);
+            if (panel != buildingDetailPanel) {
+                resetBuildingDetailSelection();
+            }
+        }
         buildToggle.setSelected(panel == buildPanel);
         if (policyToggle != null) {
             policyToggle.setSelected(panel == policyPanel);
@@ -807,7 +1024,7 @@ public class GameViewController implements Observer {
     /**
      * Fa avanzare la simulazione di n tick, disabilitando i comandi
      * fino alla fine dell'aggiornamento dei tick.
-     * il nuovo valore del tick e le metriche arrivano dall'Observer.
+     * Il nuovo valore del tick e le metriche arrivano dall'Observer.
      */
     private void advanceTicks(int n) {
         if (gameController == null) {
