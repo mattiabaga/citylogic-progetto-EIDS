@@ -38,7 +38,7 @@ public class GameController {
     }
 
     public void setPolicy(PolicyStrategy p) {
-        city.getPolicyManager().setPolicy(p);
+        city.setPolicy(p);
     }
 
     public void setPolicyType(PolicyType policyType) {

@@ -440,4 +440,26 @@ public class SaveManager {
 
     public record SaveEntry(String name, LocalDateTime timestamp, Path path) {
     }
+
+    public String serializeEventLog(City city) {
+
+        if (city == null) {
+            throw new IllegalArgumentException(
+                    "City cannot be null");
+        }
+
+        return EventLogJson.serialize(city.getEvents());
+    }
+
+    public String serializeMetricHistory(City city) {
+
+        if (city == null) {
+            throw new IllegalArgumentException(
+                    "City cannot be null");
+        }
+
+        return MetricHistoryJson.serialize(
+                city.getMetricHistory()
+        );
+    }
 }

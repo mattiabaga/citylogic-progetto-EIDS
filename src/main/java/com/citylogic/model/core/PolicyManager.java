@@ -6,7 +6,9 @@ public class PolicyManager {
     private PolicyStrategy currentPolicy;
 
     public void setPolicy(PolicyStrategy p) {
-        PolicyType.fromStrategy(p);
+        if (p == null) {
+            throw new IllegalArgumentException("Policy cannot be null");
+        }
         currentPolicy = p;
     }
 

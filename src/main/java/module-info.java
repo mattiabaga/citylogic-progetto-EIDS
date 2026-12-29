@@ -2,6 +2,8 @@ module com.citylogic {
     requires javafx.controls;
     requires javafx.fxml;
     requires com.fasterxml.jackson.databind;
+    requires java.desktop;
+    requires org.jfree.jfreechart;
 
     opens com.citylogic.controller to javafx.fxml;
     opens com.citylogic.model to javafx.fxml;
