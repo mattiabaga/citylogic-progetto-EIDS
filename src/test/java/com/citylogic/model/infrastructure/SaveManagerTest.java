@@ -8,6 +8,7 @@ import com.citylogic.model.core.buildings.Park;
 import com.citylogic.model.core.buildings.PowerPlant;
 import com.citylogic.model.core.buildings.Road;
 import com.citylogic.model.core.buildings.Shop;
+import com.citylogic.model.core.policies.PolicyType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -140,5 +141,32 @@ class SaveManagerTest {
         Files.writeString(savePath, "{\"schemaVersion\":2}");
 
         assertThrows(java.io.IOException.class, () -> new SaveManager().load(savePath));
+    }
+
+    @Test
+    void savesAndRestoresSelectedPolicy() throws Exception {
+        City city = new City();
+        city.getPolicyManager().setPolicyType(PolicyType.GREEN);
+        Path savePath = temporaryDirectory.resolve("policy.json");
+        SaveManager saveManager = new SaveManager();
+
+        saveManager.save(city, savePath.toString());
+
+        assertTrue(Files.readString(savePath).contains("\"policy\": \"GREEN\""));
+        assertEquals(PolicyType.GREEN, saveManager.load(savePath)
+                .getPolicyManager().getPolicyType());
+    }
+
+    @Test
+    void defaultsToNoPolicyWhenLoadingOlderSave() throws Exception {
+        City city = new City();
+        Path savePath = temporaryDirectory.resolve("older.json");
+        SaveManager saveManager = new SaveManager();
+        saveManager.save(city, savePath.toString());
+        String json = Files.readString(savePath).replace("    \"policy\": \"NONE\",\n", "");
+        Files.writeString(savePath, json);
+
+        assertEquals(PolicyType.NONE, saveManager.load(savePath)
+                .getPolicyManager().getPolicyType());
     }
 }

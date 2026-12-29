@@ -12,6 +12,7 @@ import com.citylogic.model.core.buildings.Road;
 import com.citylogic.model.core.buildings.Shop;
 import com.citylogic.model.infrastructure.BuildingType;
 import com.citylogic.model.infrastructure.SaveManager;
+import com.citylogic.model.core.policies.PolicyType;
 import com.citylogic.model.observer.Observer;
 
 import javafx.application.Platform;
@@ -27,6 +28,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
@@ -285,8 +287,7 @@ public class GameViewController implements Observer {
 
     private void createSettingsMenu() {
         MenuItem changePolicy = new MenuItem("Cambia policy");
-        changePolicy.setOnAction(event ->
-                showUnavailableAction("Il cambio policy non è ancora disponibile."));
+        changePolicy.setOnAction(event -> showPolicyDialog());
 
         MenuItem saveAndExit = new MenuItem("Salva ed esci");
         saveAndExit.setOnAction(event -> saveAndExit());
@@ -297,6 +298,16 @@ public class GameViewController implements Observer {
         settingsMenu = new ContextMenu(changePolicy, saveAndExit, exitWithoutSaving);
     }
 
+    private void showPolicyDialog() {
+        ChoiceDialog<PolicyType> dialog = new ChoiceDialog<>(
+                gameController.getPolicyType(), PolicyType.values());
+        dialog.setTitle("Cambia policy");
+        dialog.setHeaderText("Seleziona la policy attiva");
+        dialog.setContentText("Policy:");
+        dialog.initOwner(settingsButton.getScene().getWindow());
+        dialog.showAndWait().ifPresent(gameController::setPolicyType);
+    }
+
     @FXML
     private void onOpenSettingsMenu() {
         if (settingsMenu.isShowing()) {
@@ -304,14 +315,6 @@ public class GameViewController implements Observer {
         } else {
             settingsMenu.show(settingsButton, Side.TOP, 0, 0);
         }
-    }
-
-    private void showUnavailableAction(String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK);
-        alert.setTitle("Funzione non disponibile");
-        alert.setHeaderText(null);
-        alert.initOwner(settingsButton.getScene().getWindow());
-        alert.showAndWait();
     }
 
     private void saveAndExit() {

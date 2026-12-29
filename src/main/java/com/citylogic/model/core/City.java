@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Objects;
 
 import com.citylogic.model.core.services.EnergyCoverageManager;
+import com.citylogic.model.core.policies.PolicyType;
 import com.citylogic.model.observer.Observer;
 import com.citylogic.model.core.buildings.Road;
 
@@ -51,7 +52,7 @@ public class City {
         name = "DEFAULT";
         budget = 1000000;
         tick = 0;
-        policies = null;
+        policies = new PolicyManager();
         grid = new CityGrid();
         state = new CityState();
         observerList = new ArrayList<Observer>();
@@ -60,6 +61,12 @@ public class City {
 
     public static City restore(
             String name, double budget, int tick, CityGrid grid, CityState state) {
+        return restore(name, budget, tick, grid, state, PolicyType.NONE);
+    }
+
+    public static City restore(
+            String name, double budget, int tick, CityGrid grid, CityState state,
+            PolicyType policyType) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("City name cannot be empty");
         }
@@ -76,6 +83,8 @@ public class City {
         city.tick = tick;
         city.grid = Objects.requireNonNull(grid, "City grid cannot be null");
         city.state = Objects.requireNonNull(state, "City state cannot be null");
+        city.policies.setPolicyType(
+                Objects.requireNonNull(policyType, "PolicyType cannot be null"));
         city.manager.updateCoverage(city.grid, city.state);
         return city;
     }

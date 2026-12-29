@@ -7,6 +7,7 @@ import com.citylogic.model.core.buildings.PowerPlant;
 import com.citylogic.model.core.buildings.Road;
 import com.citylogic.model.infrastructure.BuildingType;
 import com.citylogic.model.infrastructure.SaveManager;
+import com.citylogic.model.core.policies.PolicyType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -91,5 +92,16 @@ class GameControllerTest {
 
         assertThrows(java.io.IOException.class, () -> controller.load(invalidSave.toString()));
         assertSame(previousCity, controller.getCity());
+    }
+
+    @Test
+    void policyCanBeSelectedAndDefaultsToNone() {
+        GameController controller = new GameController();
+
+        assertEquals(PolicyType.NONE, controller.getPolicyType());
+        controller.setPolicyType(PolicyType.INDUSTRIAL_EXPANSION);
+        assertEquals(PolicyType.INDUSTRIAL_EXPANSION, controller.getPolicyType());
+        controller.setPolicyType(PolicyType.NONE);
+        assertNull(controller.getCity().getPolicyManager().getPolicy());
     }
 }

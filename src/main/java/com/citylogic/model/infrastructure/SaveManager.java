@@ -10,6 +10,7 @@ import com.citylogic.model.core.City;
 import com.citylogic.model.core.CityGrid;
 import com.citylogic.model.core.CityState;
 import com.citylogic.model.core.TerrainType;
+import com.citylogic.model.core.policies.PolicyType;
 import com.citylogic.model.core.buildings.FactoryBuilding;
 import com.citylogic.model.core.buildings.House;
 import com.citylogic.model.core.buildings.Park;
@@ -106,6 +107,7 @@ public class SaveManager {
         String name = requiredText(cityNode, "name", "city");
         double budget = requiredNumber(cityNode, "budget", "city");
         int tick = requiredInteger(cityNode, "tick", "city");
+        PolicyType policyType = readPolicyType(cityNode);
 
         JsonNode stateNode = requiredObject(cityNode, "state", "city");
         CityState state;
@@ -173,9 +175,24 @@ public class SaveManager {
         }
 
         try {
-            return City.restore(name, budget, tick, grid, state);
+            return City.restore(name, budget, tick, grid, state, policyType);
         } catch (IllegalArgumentException e) {
             throw invalidSave("invalid city data: " + e.getMessage(), e);
+        }
+    }
+
+    private static PolicyType readPolicyType(JsonNode cityNode) throws IOException {
+        JsonNode value = cityNode.get("policy");
+        if (value == null) {
+            return PolicyType.NONE;
+        }
+        if (!value.isTextual()) {
+            throw invalidSave("city.policy must be a string");
+        }
+        try {
+            return PolicyType.valueOf(value.textValue());
+        } catch (IllegalArgumentException e) {
+            throw invalidSave("unsupported policy: " + value.textValue(), e);
         }
     }
 
@@ -322,6 +339,8 @@ public class SaveManager {
                 .append("    \"name\": ").append(quote(city.getName())).append(",\n")
                 .append("    \"budget\": ").append(city.getBudget()).append(",\n")
                 .append("    \"tick\": ").append(city.getTick()).append(",\n")
+                .append("    \"policy\": ")
+                .append(quote(city.getPolicyManager().getPolicyType().name())).append(",\n")
                 .append("    \"state\": {\n")
                 .append("      \"population\": ").append(state.getPopulation()).append(",\n")
                 .append("      \"happiness\": ").append(state.getHappiness()).append(",\n")

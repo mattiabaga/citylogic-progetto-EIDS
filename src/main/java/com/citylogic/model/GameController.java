@@ -2,6 +2,7 @@ package com.citylogic.model;
 import com.citylogic.model.core.Building;
 import com.citylogic.model.core.City;
 import com.citylogic.model.core.PolicyStrategy;
+import com.citylogic.model.core.policies.PolicyType;
 import com.citylogic.model.engine.TickEngine;
 import com.citylogic.model.infrastructure.BuildingFactory;
 import com.citylogic.model.infrastructure.BuildingType;
@@ -37,7 +38,15 @@ public class GameController {
     }
 
     public void setPolicy(PolicyStrategy p) {
-        // TODO
+        city.getPolicyManager().setPolicy(p);
+    }
+
+    public void setPolicyType(PolicyType policyType) {
+        city.getPolicyManager().setPolicyType(policyType);
+    }
+
+    public PolicyType getPolicyType() {
+        return city.getPolicyManager().getPolicyType();
     }
 
     public void nextTick() {
