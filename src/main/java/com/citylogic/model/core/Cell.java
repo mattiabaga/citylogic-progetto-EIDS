@@ -81,6 +81,14 @@ public class Cell {
         return accessible;
     }
 
+    public void setTerrainType(TerrainType terrain) {
+        this.terrain = Objects.requireNonNull(terrain, "TerrainType cannot be null");
+    }
+
+    public void setAccessible(boolean accessible) {
+        this.accessible = accessible;
+    }
+
     public void setBuilding(Building building) {
         this.building = building;
     }

@@ -104,6 +104,14 @@
     -fx-text-fill: #1f2933;
 }
 
+.policy-stat {
+    -fx-min-width: 160;
+}
+
+.policy-value {
+    -fx-font-size: 13px;
+}
+
 /* --- Griglia della città --- */
 .grid-holder {
     -fx-background-color: #f4f5f7;
@@ -180,6 +188,12 @@
     -fx-padding: 10 16;
 }
 
+.game-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #616e7c;
+}
+
 .bar-button {
     -fx-font-size: 14px;
     -fx-min-width: 130;
@@ -193,6 +207,23 @@
 }
 
 .bar-button:hover {
+    -fx-background-color: #f0f2f5;
+}
+
+/* Pulsante solo-icona per il menu delle impostazioni */
+.settings-button {
+    -fx-min-width: 44;
+    -fx-min-height: 44;
+    -fx-padding: 6;
+    -fx-font-size: 24px;
+    -fx-background-color: white;
+    -fx-border-color: #cbd2d9;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
+}
+
+.settings-button:hover {
     -fx-background-color: #f0f2f5;
 }
 
@@ -372,10 +403,12 @@
 .policy-notification-close:hover {
     -fx-text-fill: #1f2933;
 }
+
 .policy-deactivate-button {
     -fx-font-size: 13px;
     -fx-padding: 6 12;
 }
+
 /* --- Pannello contestuale dettagli e rimozione edificio --- */
 .building-detail-stats {
     -fx-font-size: 13px;
@@ -400,4 +433,38 @@
 
 .danger-button:hover {
     -fx-background-color: #b91c1c;
+}
+
+/* --- Pannello informativo degli edifici --- */
+.building-info-panel {
+    -fx-pref-width: 260;
+    -fx-max-width: 280;
+    -fx-max-height: 380;
+}
+
+.info-close-button {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-padding: 2 6;
+    -fx-background-color: transparent;
+    -fx-text-fill: #616e7c;
+    -fx-cursor: hand;
+}
+
+.info-close-button:hover {
+    -fx-background-color: #f0f2f5;
+}
+
+.info-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #616e7c;
+    -fx-min-width: 115px;
+}
+
+.info-value {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2933;
 }

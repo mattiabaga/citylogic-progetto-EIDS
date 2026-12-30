@@ -2,8 +2,10 @@ package com.citylogic.model.core;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Objects;
 
 import com.citylogic.model.core.services.EnergyCoverageManager;
+import com.citylogic.model.core.policies.PolicyType;
 import com.citylogic.model.observer.Observer;
 import com.citylogic.model.core.buildings.FactoryBuilding;
 import com.citylogic.model.core.buildings.House;
@@ -135,33 +137,62 @@ public class City {
         manager = new EnergyCoverageManager();
     }
 
-        public void setPolicy(PolicyStrategy policy) {
-            if (policy == null) {
-                throw new IllegalArgumentException("Policy cannot be null");
-            }
+    public static City restore(
+            String name, double budget, int tick, CityGrid grid, CityState state) {
+        return restore(name, budget, tick, grid, state, PolicyType.NONE);
+    }
 
-            PolicyStrategy previousPolicy = policies.getPolicy();
+    public static City restore(
+            String name, double budget, int tick, CityGrid grid, CityState state,
+            PolicyType policyType) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("City name cannot be empty");
+        }
+        if (!Double.isFinite(budget) || budget < 0) {
+            throw new IllegalArgumentException("City budget must be finite and non-negative");
+        }
+        if (tick < 0) {
+            throw new IllegalArgumentException("City tick cannot be negative");
+        }
 
-            policy.apply(this);
-            policies.setPolicy(policy);
+        City city = new City();
+        city.name = name;
+        city.budget = budget;
+        city.tick = tick;
+        city.grid = Objects.requireNonNull(grid, "City grid cannot be null");
+        city.state = Objects.requireNonNull(state, "City state cannot be null");
+        city.policies.setPolicyType(
+                Objects.requireNonNull(policyType, "PolicyType cannot be null"));
+        city.manager.updateCoverage(city.grid, city.state);
+        return city;
+    }
 
-            String policyName = policy.getClass().getSimpleName();
-            String message;
+    public void setPolicy(PolicyStrategy policy) {
+        if (policy == null) {
+            throw new IllegalArgumentException("Policy cannot be null");
+        }
 
-            if (previousPolicy == null) {
-                message = "Policy attivata: " + policyName;
-            } else if (previousPolicy.getClass() == policy.getClass()) {
-                message = "Policy applicata: " + policyName;
-            } else {
-                message = "Policy modificata: "
-                        + previousPolicy.getClass().getSimpleName()
-                        + " -> " + policyName;
-            }
+        PolicyStrategy previousPolicy = policies.getPolicy();
 
-            gameLog.add(new GameEvent(tick, EventCategory.POLICY, message));
+        policy.apply(this);
+        policies.setPolicy(policy);
 
-            notifyObservers();
+        String policyName = policy.getClass().getSimpleName();
+        String message;
 
+        if (previousPolicy == null) {
+            message = "Policy attivata: " + policyName;
+        } else if (previousPolicy.getClass() == policy.getClass()) {
+            message = "Policy applicata: " + policyName;
+        } else {
+            message = "Policy modificata: "
+                    + previousPolicy.getClass().getSimpleName()
+                    + " -> " + policyName;
+        }
+
+        gameLog.add(new GameEvent(tick, EventCategory.POLICY, message));
+
+        notifyObservers();
     }
 
     //Funzione utile a disattivare la policy attiva se esite e mostra una notifica

@@ -5,6 +5,7 @@
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
@@ -17,8 +18,8 @@
 <!--
     Schermata di gioco di CityLogic.
     - in alto:  barra degli status (metriche della città) e controlli tick
-    - al centro: griglia 20x20, pannelli a comparsa e toast notifiche policy
-    - in basso: pulsanti che aprono i menù di costruzione, policy e grafici
+    - al centro: griglia 20x20, pannelli a comparsa, dettagli edificio e notifiche policy
+    - in basso: impostazioni a sinistra e pulsanti di costruzione/policy/grafici al centro
 -->
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.citylogic.controller.GameViewController"
@@ -45,23 +46,36 @@
                 <GridPane fx:id="cityGrid" styleClass="city-grid"/>
             </StackPane>
 
-            <!-- Toast/banner di notifica per cambiamenti ed errori delle Policy -->
-            <VBox fx:id="policyNotificationBanner" styleClass="policy-notification" spacing="4"
-                  visible="false" managed="false"
-                  StackPane.alignment="TOP_RIGHT"
-                  maxWidth="360" maxHeight="-Infinity">
-                <StackPane.margin><Insets top="12" right="12"/></StackPane.margin>
+            <!-- Pannello informativo contestuale -->
+            <VBox fx:id="buildingInfoPanel"
+                  styleClass="overlay-panel building-info-panel"
+                  spacing="10"
+                  visible="false"
+                  managed="false"
+                  StackPane.alignment="CENTER_RIGHT"
+                  maxWidth="280"
+                  maxHeight="380">
+
+                <StackPane.margin>
+                    <Insets right="12"/>
+                </StackPane.margin>
+
                 <HBox alignment="CENTER_LEFT" spacing="8">
-                    <Label fx:id="policyNotificationTitle" styleClass="policy-notification-title"/>
-                    <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="×" onAction="#onDismissPolicyNotification"
-                            styleClass="policy-notification-close"/>
+                    <Label fx:id="buildingInfoTitle"
+                           text="Dettagli edificio"
+                           styleClass="panel-title"
+                           HBox.hgrow="ALWAYS"/>
+
+                    <Button text="×"
+                            styleClass="info-close-button"
+                            onAction="#closeBuildingInfoPanel"/>
                 </HBox>
-                <Label fx:id="policyNotificationMessage" styleClass="policy-notification-message" wrapText="true"/>
-                <Label fx:id="policyNotificationEffect" styleClass="policy-notification-effect" wrapText="true"/>
+
+                <VBox fx:id="buildingInfoContent" spacing="8"/>
+
             </VBox>
 
-            <!-- Menù di costruzione -->
+            <!-- Menù di costruzione (nascosto finché non si preme "Costruisci") -->
             <VBox fx:id="buildPanel" styleClass="overlay-panel" spacing="10"
                   visible="false" managed="false"
                   StackPane.alignment="BOTTOM_CENTER"
@@ -144,18 +158,47 @@
                 <Label text="I dati compariranno a ogni nuovo mese della simulazione."
                        styleClass="panel-hint"/>
             </VBox>
+
+            <!-- Toast/banner di notifica per cambiamenti ed errori delle Policy -->
+            <VBox fx:id="policyNotificationBanner" styleClass="policy-notification" spacing="4"
+                  visible="false" managed="false"
+                  StackPane.alignment="TOP_RIGHT"
+                  maxWidth="360" maxHeight="-Infinity">
+                <StackPane.margin><Insets top="12" right="12"/></StackPane.margin>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label fx:id="policyNotificationTitle" styleClass="policy-notification-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="×" onAction="#onDismissPolicyNotification"
+                            styleClass="policy-notification-close"/>
+                </HBox>
+                <Label fx:id="policyNotificationMessage" styleClass="policy-notification-message" wrapText="true"/>
+                <Label fx:id="policyNotificationEffect" styleClass="policy-notification-effect" wrapText="true"/>
+            </VBox>
         </StackPane>
     </center>
 
-    <!-- ===== Barra inferiore con i pulsanti dei menù ===== -->
+    <!-- ===== Barra inferiore: impostazioni a sinistra, menù al centro ===== -->
     <bottom>
-        <HBox styleClass="bottom-bar" alignment="CENTER" spacing="12">
-            <ToggleButton fx:id="buildToggle" text="Costruisci"
-                          onAction="#onToggleBuildMenu" styleClass="bar-button"/>
-            <ToggleButton fx:id="policyToggle" text="Policy"
-                          onAction="#onTogglePolicyMenu" styleClass="bar-button"/>
-            <ToggleButton fx:id="chartsToggle" text="Grafici"
-                          onAction="#onToggleChartsMenu" styleClass="bar-button"/>
-        </HBox>
+        <BorderPane styleClass="bottom-bar">
+            <left>
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Button fx:id="settingsButton" text="⚙" accessibleText="Impostazioni"
+                            onAction="#onOpenSettingsMenu" styleClass="settings-button">
+                        <tooltip><Tooltip text="Impostazioni"/></tooltip>
+                    </Button>
+                    <Label fx:id="gameNameLabel" styleClass="game-name"/>
+                </HBox>
+            </left>
+            <center>
+                <HBox alignment="CENTER" spacing="12">
+                    <ToggleButton fx:id="buildToggle" text="Costruisci"
+                                  onAction="#onToggleBuildMenu" styleClass="bar-button"/>
+                    <ToggleButton fx:id="policyToggle" text="Policy"
+                                  onAction="#onTogglePolicyMenu" styleClass="bar-button"/>
+                    <ToggleButton fx:id="chartsToggle" text="Grafici"
+                                  onAction="#onToggleChartsMenu" styleClass="bar-button"/>
+                </HBox>
+            </center>
+        </BorderPane>
     </bottom>
 </BorderPane>

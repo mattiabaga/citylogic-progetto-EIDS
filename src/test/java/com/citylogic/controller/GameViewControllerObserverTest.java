@@ -54,6 +54,7 @@ class GameViewControllerObserverTest {
             assertEquals("1.250,50 crediti", context.budgetLabel.getText());
             assertEquals("24", context.populationLabel.getText());
             assertEquals("82,5%", context.happinessLabel.getText());
+            assertEquals("11,0", context.pollutionLabel.getText());
             assertEquals("1", context.tickLabel.getText());
             return null;
         });
@@ -121,6 +122,7 @@ class GameViewControllerObserverTest {
             assertEquals("500,00 crediti", context.budgetLabel.getText());
             assertEquals("15", context.populationLabel.getText());
             assertEquals("70,0%", context.happinessLabel.getText());
+            assertEquals("3,0", context.pollutionLabel.getText());
             assertEquals("1", context.tickLabel.getText());
             assertTrue(context.visualHouseCell.getStyleClass().contains("house-unpowered"));
             return null;
@@ -142,11 +144,15 @@ class GameViewControllerObserverTest {
         Label budgetLabel = new Label();
         Label populationLabel = new Label();
         Label happinessLabel = new Label();
+        Label pollutionLabel = new Label();
+        Label policyLabel = new Label();
         Label tickLabel = new Label();
 
         setField(dashboardController, "budgetLabel", budgetLabel);
         setField(dashboardController, "populationLabel", populationLabel);
         setField(dashboardController, "happinessLabel", happinessLabel);
+        setField(dashboardController, "pollutionLabel", pollutionLabel);
+        setField(dashboardController, "policyLabel", policyLabel);
         setField(dashboardController, "tickLabel", tickLabel);
         setField(viewController, "statusDashboardController", dashboardController);
 
@@ -168,6 +174,7 @@ class GameViewControllerObserverTest {
                 budgetLabel,
                 populationLabel,
                 happinessLabel,
+                pollutionLabel,
                 tickLabel
         );
     }
@@ -249,6 +256,7 @@ class GameViewControllerObserverTest {
         private final Label budgetLabel;
         private final Label populationLabel;
         private final Label happinessLabel;
+        private final Label pollutionLabel;
         private final Label tickLabel;
 
         private TestContext(City city,
@@ -258,6 +266,7 @@ class GameViewControllerObserverTest {
                             Label budgetLabel,
                             Label populationLabel,
                             Label happinessLabel,
+                            Label pollutionLabel,
                             Label tickLabel) {
             this.city = city;
             this.house = house;
@@ -266,6 +275,7 @@ class GameViewControllerObserverTest {
             this.budgetLabel = budgetLabel;
             this.populationLabel = populationLabel;
             this.happinessLabel = happinessLabel;
+            this.pollutionLabel = pollutionLabel;
             this.tickLabel = tickLabel;
         }
     }
