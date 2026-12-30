@@ -1,4 +1,3 @@
-
 package com.citylogic.model;
 
 import com.citylogic.model.core.City;
@@ -60,6 +59,7 @@ class GameControllerTest {
     @Test
     void loadRestoresCityAndRebuildsGameSystems() throws Exception {
         City savedCity = new City();
+        savedCity.applyTickResults(0, 0, 0, 0, 1000);
         savedCity.constructBuilding(new Road("ROAD-40", 50, 0.5, 0), 0, 0);
         savedCity.constructBuilding(new Road("ROAD-41", 50, 0.5, 0), 0, 1);
         savedCity.constructBuilding(

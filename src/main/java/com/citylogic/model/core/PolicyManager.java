@@ -16,6 +16,10 @@ public class PolicyManager {
         return currentPolicy;
     }
 
+    public boolean hasActivePolicy() {
+        return currentPolicy != null;
+    }
+
     public PolicyType getPolicyType() {
         return PolicyType.fromStrategy(currentPolicy);
     }
@@ -27,6 +31,17 @@ public class PolicyManager {
         currentPolicy = policyType.createStrategy();
     }
 
+    public void clearPolicy() {
+        currentPolicy = null;
+    }
+
     public void applyPolicy(CityState state) {
+        if (state == null) {
+            throw new IllegalArgumentException("CityState cannot be null");
+        }
+
+        if (currentPolicy != null) {
+            currentPolicy.applyToMetrics(state);
+        }
     }
 }

@@ -51,7 +51,7 @@ class GameViewControllerObserverTest {
             assertTrue(context.visualHouseCell.getStyleClass().contains("house-powered"));
             assertFalse(context.visualHouseCell.getStyleClass().contains("house-unpowered"));
 
-            assertEquals("1.001.250,50 crediti", context.budgetLabel.getText());
+            assertEquals("1.250,50 crediti", context.budgetLabel.getText());
             assertEquals("24", context.populationLabel.getText());
             assertEquals("82,5%", context.happinessLabel.getText());
             assertEquals("11,0", context.pollutionLabel.getText());
@@ -119,7 +119,7 @@ class GameViewControllerObserverTest {
                 "La griglia deve essere aggiornata sul JavaFX Application Thread");
 
         onFxThread(() -> {
-            assertEquals("1.000.500,00 crediti", context.budgetLabel.getText());
+            assertEquals("500,00 crediti", context.budgetLabel.getText());
             assertEquals("15", context.populationLabel.getText());
             assertEquals("70,0%", context.happinessLabel.getText());
             assertEquals("3,0", context.pollutionLabel.getText());

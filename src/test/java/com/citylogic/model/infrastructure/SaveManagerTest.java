@@ -38,7 +38,7 @@ class SaveManagerTest {
     @Test
     void writesCityStateAndPlacedBuildingsAsJson() throws Exception {
         City city = new City();
-        city.constructBuilding(new Road("ROAD-\"1", 50, 0.5, 0), 0, 0);
+        city.placeBuilding(new Road("ROAD-\"1", 50, 0.5, 0), 0, 0);
         city.applyTickResults(12, 75, 4, 0, 250);
         Path savePath = temporaryDirectory.resolve("saves/city.json");
 
@@ -48,7 +48,7 @@ class SaveManagerTest {
         assertTrue(json.startsWith("{"));
         assertTrue(json.trim().endsWith("}"));
         assertTrue(json.contains("\"schemaVersion\": 1"));
-        assertTrue(json.contains("\"budget\": 1000200.0"));
+        assertTrue(json.contains("\"budget\": 250.0"));
         assertTrue(json.contains("\"tick\": 1"));
         assertTrue(json.contains("\"population\": 12"));
         assertTrue(json.contains("\"pollution\": 4.0"));

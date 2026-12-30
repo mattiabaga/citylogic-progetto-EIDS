@@ -7,7 +7,14 @@ import java.util.Objects;
 import com.citylogic.model.core.services.EnergyCoverageManager;
 import com.citylogic.model.core.policies.PolicyType;
 import com.citylogic.model.observer.Observer;
+import com.citylogic.model.core.buildings.FactoryBuilding;
+import com.citylogic.model.core.buildings.House;
+import com.citylogic.model.core.buildings.Park;
+import com.citylogic.model.core.buildings.PowerPlant;
 import com.citylogic.model.core.buildings.Road;
+import com.citylogic.model.core.buildings.Shop;
+import com.citylogic.model.observer.MetricType;
+import java.util.Locale;
 
 public class City {
     private String name;
@@ -20,6 +27,8 @@ public class City {
     private EnergyCoverageManager manager;
     private final GameLog gameLog = new GameLog();
     private final HistoryLog historyLog = new HistoryLog();
+    //è quanto la distruzione rimborsa NB_Scelta arbitraria 
+    public static final double DEMOLISH_REFUND_RATE = 0.50;
 
     //getter
     public String getName(){
@@ -119,7 +128,7 @@ public class City {
     //costruttori
     public City() {
         name = "DEFAULT";
-        budget = 1000000;
+        budget = 0;
         tick = 0;
         policies = new PolicyManager();
         grid = new CityGrid();
@@ -185,7 +194,21 @@ public class City {
 
         notifyObservers();
     }
-    
+
+    //Funzione utile a disattivare la policy attiva se esite e mostra una notifica
+    public void deactivatePolicy() {
+        PolicyStrategy previousPolicy = policies.getPolicy();
+        if (previousPolicy == null) {
+            return;
+        }
+
+        policies.clearPolicy();
+
+        String message = "Policy disattivata: " + previousPolicy.getDisplayName();
+        gameLog.add(new GameEvent(tick, EventCategory.POLICY, message));
+
+        notifyObservers();
+    }
     //metodi specifici di City
     public void spend(double amount) {
          if (!Double.isFinite(amount))
@@ -355,5 +378,89 @@ public class City {
         notifyObservers();
 
         return building;
+    }
+    /*
+        Demolisce l'edificio alle coordinate indicate (AC 2, AC 4):
+        valida posizione e presenza, rimuove dalla griglia, aggiorna la copertura
+        energetica, accredita il rimborso al budget, registra l'evento nel log e
+        notifica gli observer.
+    */
+    public Building demolishBuilding(int x, int y) {
+        if (!grid.isInside(x, y)) {
+            throw new IllegalArgumentException(
+                    "Coordinate (" + x + ", " + y + ") fuori dalla griglia");
+        }
+
+        Cell cell = grid.getCell(x, y);
+        Building building = cell.getBuilding();
+        if (building == null) {
+            throw new IllegalStateException(
+                    "Nessun edificio da rimuovere nella cella (" + x + ", " + y + ")");
+        }
+
+        if (!grid.canRemoveBuild(building, x, y)) {
+            throw new IllegalStateException(
+                    "Rimozione non consentita nella cella (" + x + ", " + y + ")");
+        }
+
+        double refund = calculateDemolishRefund(building);
+        double newBudget = this.budget + refund;
+        if (!Double.isFinite(newBudget)) {
+            throw new ArithmeticException("Budget overflow");
+        }
+
+        grid.removeBuilding(building, x, y);
+        manager.updateCoverage(grid);
+        this.budget = newBudget;
+
+        String message = "Tick " + tick + ": Demolito " + getBuildingDisplayName(building)
+                + " in (" + x + "," + y + ") dal menu opzioni (+"
+                + formatCredits(refund) + " crediti)";
+        gameLog.add(new GameEvent(tick, EventCategory.CONSTRUCTION, message));
+
+        notifyObservers();
+        return building;
+    }
+
+    /*
+    Aggiorna popolazione e inquinamento senza far avanzare il tick,
+    ricalcolare il budget o registrare un nuovo snapshot nello storico.
+    */
+    public void updateMetricsSnapshot(int population, double pollution) {
+        CityState updated = new CityState(state);
+        updated.update(MetricType.POPULATION, population);
+        updated.update(MetricType.POLLUTION, pollution);
+        this.state = updated;
+        notifyObservers();
+    }
+
+    public static double calculateDemolishRefund(Building building) {
+        if (building == null) {
+            throw new IllegalArgumentException("Building cannot be null");
+        }
+        return building.getCost() * DEMOLISH_REFUND_RATE;
+    }
+
+    public static String getBuildingDisplayName(Building building) {
+        if (building instanceof House) {
+            return "Casa";
+        } else if (building instanceof FactoryBuilding) {
+            return "Fabbrica";
+        } else if (building instanceof Shop) {
+            return "Negozio";
+        } else if (building instanceof PowerPlant) {
+            return "Centrale elettrica";
+        } else if (building instanceof Park) {
+            return "Parco";
+        } else if (building instanceof Road) {
+            return "Strada";
+        }
+        return building != null ? building.getClass().getSimpleName() : "Edificio";
+    }
+
+    private static String formatCredits(double value) {
+        return value == Math.floor(value)
+                ? String.valueOf((long) value)
+                : String.format(Locale.ROOT, "%.2f", value);
     }
 }

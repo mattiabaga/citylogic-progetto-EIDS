@@ -36,9 +36,18 @@ public class GameController {
         Building building = buildingFactory.create(type);
         city.constructBuilding(building, x, y);
     }
+    public Building removeBuilding(int x, int y) {
+     Building removed = city.demolishBuilding(x, y);
+     tickEngine.recalculateMetricsAfterRemoval();
+     return removed;
+    }
 
     public void setPolicy(PolicyStrategy p) {
         city.setPolicy(p);
+    }
+    //Praticamente rende disponibile la funzione appena implementata in City
+    public void deactivatePolicy() {
+        city.deactivatePolicy();
     }
 
     public void setPolicyType(PolicyType policyType) {

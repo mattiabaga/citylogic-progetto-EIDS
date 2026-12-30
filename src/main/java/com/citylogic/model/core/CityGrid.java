@@ -161,14 +161,18 @@ public class CityGrid {
         return false;
     }
 
-    public boolean canRemoveBuild(Building b, int x, int y) {
-        return b != null && isInside(x, y) && getCell(x, y).getBuilding() == b;
+public boolean canRemoveBuild(Building b, int x, int y) {
+        if (b == null || !isInside(x, y)) {
+            return false;
+        }
+        return getCell(x, y).getBuilding() == b;
     }
 
     public void removeBuilding(Building b, int x, int y) {
         Cell cell = getCell(x, y);
         if (b == null || cell.getBuilding() != b) {
-            throw new IllegalStateException("Building not found at (" + x + ", " + y + ")");
+            throw new IllegalStateException(
+                    "Building not found at (" + x + ", " + y + ")");
         }
         cell.clearBuilding();
     }
